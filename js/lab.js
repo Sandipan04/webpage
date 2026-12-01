@@ -53,9 +53,13 @@ function sortByOrderAsc(a, b) {
 
 function renderUsefulLinks(links) {
     const container = document.getElementById("useful-links-list");
+    const summaryEl = document.getElementById("useful-links-summary");
+    const toggleAllBtn = document.getElementById("toggle-all-links-btn");
     if (!container) return;
 
     if (!links || links.length === 0) {
+        if (summaryEl) summaryEl.textContent = "";
+        if (toggleAllBtn) toggleAllBtn.hidden = true;
         container.innerHTML = `
             <div class="useful-links-empty">
                 No useful links added yet. Add entries via the Admin Dashboard once the <code>useful_links</code> endpoint is connected.
@@ -64,36 +68,83 @@ function renderUsefulLinks(links) {
         return;
     }
 
-    container.innerHTML = links
-        .map((item, idx) => {
-            const descHtml =
-                typeof window.marked !== "undefined" && window.marked.parseInline && item.description
-                    ? window.marked.parseInline(item.description)
-                    : escapeHtml(item.description || "");
+    // Group links by category while preserving ascending sort_order
+    const groupedMap = new Map();
+    links.forEach((item) => {
+        const cat = (item.category || "").trim() || "General";
+        if (!groupedMap.has(cat)) groupedMap.set(cat, []);
+        groupedMap.get(cat).push(item);
+    });
+
+    const groups = Array.from(groupedMap.entries());
+    if (summaryEl) {
+        summaryEl.textContent = `${links.length} ${links.length === 1 ? "link" : "links"} · ${groups.length} ${groups.length === 1 ? "category" : "categories"}`;
+    }
+
+    container.innerHTML = groups
+        .map(([category, items], idx) => {
+            const cardsHtml = items
+                .map((item) => {
+                    const plainDesc = stripMarkdown(item.description || "");
+                    return `
+                        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="useful-link-card" title="${escapeHtml(plainDesc)}">
+                            <div class="useful-link-card-top">
+                                <span class="useful-link-card-title">${escapeHtml(item.title)}</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square useful-link-card-icon" aria-hidden="true"></i>
+                            </div>
+                            ${item.subtitle ? `<span class="useful-link-card-subtitle">${escapeHtml(item.subtitle)}</span>` : ""}
+                            ${plainDesc ? `<p class="useful-link-card-desc">${escapeHtml(plainDesc)}</p>` : ""}
+                        </a>
+                    `;
+                })
+                .join("");
 
             return `
-                <article class="useful-link-row animate-on-scroll">
-                    <span class="useful-link-idx">${String(idx + 1).padStart(2, "0")}</span>
-                    <div class="useful-link-body">
-                        <div class="useful-link-heading">
-                            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="useful-link-title">
-                                ${escapeHtml(item.title)}
-                            </a>
-                            ${item.category ? `<span class="useful-link-cat">${escapeHtml(item.category)}</span>` : ""}
-                            ${item.subtitle ? `<span class="useful-link-subtitle">${escapeHtml(item.subtitle)}</span>` : ""}
-                        </div>
-                        ${descHtml ? `<p class="useful-link-desc">${descHtml}</p>` : ""}
+                <details class="link-category-group" ${idx === 0 ? "open" : ""}>
+                    <summary class="link-category-summary">
+                        <span class="link-category-left">
+                            <span class="link-category-idx">${String(idx + 1).padStart(2, "0")}</span>
+                            <span class="link-category-name">${escapeHtml(category)}</span>
+                        </span>
+                        <span class="link-category-right">
+                            <span class="link-category-count">${items.length} ${items.length === 1 ? "link" : "links"}</span>
+                            <i class="fa-solid fa-chevron-down link-category-chevron" aria-hidden="true"></i>
+                        </span>
+                    </summary>
+                    <div class="link-category-grid">
+                        ${cardsHtml}
                     </div>
-                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="useful-link-cta">
-                        Visit <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                    </a>
-                </article>
+                </details>
             `;
         })
         .join("");
 
-    if (typeof window.initScrollObserver === "function") {
-        window.initScrollObserver();
+    if (toggleAllBtn) {
+        toggleAllBtn.hidden = groups.length <= 1;
+
+        const syncToggleLabel = () => {
+            const detailsEls = Array.from(container.querySelectorAll(".link-category-group"));
+            const allOpen = detailsEls.length > 0 && detailsEls.every((el) => el.open);
+            toggleAllBtn.setAttribute("aria-expanded", String(allOpen));
+            toggleAllBtn.innerHTML = allOpen
+                ? '<i class="fa-solid fa-angles-up" aria-hidden="true"></i> Collapse all'
+                : '<i class="fa-solid fa-angles-down" aria-hidden="true"></i> Expand all';
+        };
+
+        toggleAllBtn.onclick = () => {
+            const detailsEls = Array.from(container.querySelectorAll(".link-category-group"));
+            const shouldOpen = !detailsEls.every((el) => el.open);
+            detailsEls.forEach((el) => {
+                el.open = shouldOpen;
+            });
+            syncToggleLabel();
+        };
+
+        container.querySelectorAll(".link-category-group").forEach((el) => {
+            el.addEventListener("toggle", syncToggleLabel);
+        });
+
+        syncToggleLabel();
     }
 }
 

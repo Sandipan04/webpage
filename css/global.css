@@ -642,9 +642,10 @@ nav#main-nav {
    ========================================= */
 .section-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
+    gap: 10px 16px;
     padding-bottom: 10px;
     margin-top: 48px;
     margin-bottom: 20px;
@@ -658,7 +659,7 @@ nav#main-nav {
 .section-heading-group {
     display: flex;
     align-items: baseline;
-    gap: 12px;
+    gap: 10px;
 }
 
 .section-index {
@@ -666,6 +667,7 @@ nav#main-nav {
     font-size: var(--fs-xs);
     color: var(--accent);
     font-weight: var(--fw-medium);
+    white-space: nowrap;
 }
 
 .section-title {
