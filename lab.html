@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta
             name="description"
-            content="The Lab — hobby projects, hardware configurations, and experimental builds by Sandipan Samanta."
+            content="The Lab — useful links, hobby projects, hardware configurations, and experimental builds by Sandipan Samanta."
         />
         <title>The Lab | Sandipan Samanta</title>
 
@@ -38,12 +38,26 @@
                 <span class="page-kicker font-mono">Workbench &amp; Experiments</span>
                 <h1 class="page-title">The Lab</h1>
                 <p class="page-subtitle">
-                    Hobby projects, hardware configurations, and experimental builds—including hypotheses that proved instructive.
+                    Useful resources from around the web alongside hobby projects, hardware builds, and experimental prototypes.
                 </p>
             </header>
 
             <div class="monograph-layout">
-                <aside class="marginalia-rail" aria-label="Filter projects by status">
+                <aside class="marginalia-rail" aria-label="Lab navigation and filters">
+                    <div class="rail-block">
+                        <span class="rail-label">Sections</span>
+                        <nav class="rail-nav">
+                            <a href="#sec-links" class="active" data-section="§ 01 Useful Links">
+                                <span class="rail-idx">§ 01</span>
+                                <span>Useful Links</span>
+                            </a>
+                            <a href="#sec-projects" data-section="§ 02 Projects">
+                                <span class="rail-idx">§ 02</span>
+                                <span>Projects</span>
+                            </a>
+                        </nav>
+                    </div>
+
                     <div class="rail-block">
                         <span class="rail-label">Filter by Status</span>
                         <div class="lab-filters" id="lab-filters" role="group" aria-label="Filter projects by status">
@@ -72,21 +86,76 @@
                 </aside>
 
                 <div class="manuscript-main">
-                    <section id="lab-grid" class="lab-grid">
-                        <div class="surface-card skeleton-card">
-                            <div class="skeleton-line w-title"></div>
-                            <div class="skeleton-line w-med"></div>
-                            <div class="skeleton-line w-full"></div>
+                    <!-- § 01 Useful Links -->
+                    <section id="sec-links" class="manuscript-section">
+                        <div class="section-header section-header-first">
+                            <div class="section-heading-group">
+                                <span class="section-index">§ 01</span>
+                                <h2 class="section-title">Useful Links</h2>
+                            </div>
                         </div>
-                        <div class="surface-card skeleton-card">
-                            <div class="skeleton-line w-title"></div>
-                            <div class="skeleton-line w-med"></div>
-                            <div class="skeleton-line w-full"></div>
+                        <p class="section-intro">
+                            Before looking at my active, archived, and experimental projects below, explore these useful and interesting websites.
+                        </p>
+                        <div id="useful-links-list" class="useful-links-list">
+                            <div class="skeleton-card">
+                                <div class="skeleton-line w-title"></div>
+                                <div class="skeleton-line w-med"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- § 02 Projects -->
+                    <section id="sec-projects" class="manuscript-section">
+                        <div class="section-header">
+                            <div class="section-heading-group">
+                                <span class="section-index">§ 02</span>
+                                <h2 class="section-title">Projects &amp; Builds</h2>
+                            </div>
+                        </div>
+                        <div id="lab-grid" class="lab-grid">
+                            <div class="surface-card skeleton-card">
+                                <div class="skeleton-line w-title"></div>
+                                <div class="skeleton-line w-med"></div>
+                                <div class="skeleton-line w-full"></div>
+                            </div>
+                            <div class="surface-card skeleton-card">
+                                <div class="skeleton-line w-title"></div>
+                                <div class="skeleton-line w-med"></div>
+                                <div class="skeleton-line w-full"></div>
+                            </div>
                         </div>
                     </section>
                 </div>
             </div>
         </main>
+
+        <!-- Accessible Project Detail Modal -->
+        <div
+            id="lab-modal"
+            class="lab-modal-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lab-modal-title"
+            style="display: none"
+        >
+            <div class="lab-modal-box">
+                <div class="lab-modal-header">
+                    <div id="lab-modal-status" class="modal-status-pill"></div>
+                    <button type="button" id="lab-modal-close" class="lab-modal-close" aria-label="Close project details">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="lab-modal-body">
+                    <div id="lab-modal-media" class="lab-modal-media"></div>
+                    <h2 id="lab-modal-title" class="lab-modal-title"></h2>
+                    <p id="lab-modal-subtitle" class="lab-modal-subtitle"></p>
+                    <div id="lab-modal-tags" class="lab-card-tags"></div>
+                    <div id="lab-modal-desc" class="lab-modal-desc markdown-content"></div>
+                    <div id="lab-modal-actions" class="lab-modal-actions"></div>
+                </div>
+            </div>
+        </div>
 
         <footer id="site-footer" class="site-footer"></footer>
 

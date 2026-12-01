@@ -152,6 +152,13 @@ const formSchemas = {
       ],
     },
   ],
+  useful_links: [
+    { key: "title", label: "Title", type: "text" },
+    { key: "subtitle", label: "Subtitle (optional)", type: "text" },
+    { key: "category", label: "Category (optional)", type: "text" },
+    { key: "url", label: "URL", type: "text" },
+    { key: "description", label: "Description", type: "textarea" },
+  ],
   gallery: [
     { key: "canvas_id", label: "Canvas ID", type: "text" },
     { key: "title", label: "Album Title", type: "text" },
@@ -251,11 +258,20 @@ async function saveProfile() {
 }
 
 async function loadListData(endpoint, containerId, type) {
-  const items = await adminFetch(endpoint);
-  currentListItems[type] = items;
-
   const container = document.getElementById(containerId);
   if (!container) return;
+
+  let items = [];
+  try {
+    items = await adminFetch(endpoint);
+  } catch (err) {
+    console.warn(`Failed to load ${endpoint}:`, err);
+    currentListItems[type] = [];
+    container.innerHTML = `<p style="color: var(--text-muted); font-size: var(--fs-xs);">Endpoint <code>${endpoint}</code> not available yet.</p>`;
+    return;
+  }
+
+  currentListItems[type] = items;
 
   container.innerHTML = items
     .map(
@@ -630,6 +646,14 @@ const commands = [
     action: () => {
       switchTab("tab-lab");
       openEditor("lab");
+    },
+  },
+  {
+    name: "New Useful Link",
+    icon: "fa-plus",
+    action: () => {
+      switchTab("tab-lab");
+      openEditor("useful_links");
     },
   },
   {

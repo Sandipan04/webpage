@@ -11,7 +11,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dbContacts = normalizeList(dbContactsRaw);
     const dbSkills = normalizeList(dbSkillsRaw);
     const dbResearch = normalizeList(dbResearchRaw).sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0));
-    const dbLab = normalizeList(dbLabRaw).sort((a, b) => (b.sort_order || b.id || 0) - (a.sort_order || a.id || 0));
+    const dbLab = normalizeList(dbLabRaw).sort((a, b) => {
+        const orderA = a.sort_order !== undefined && a.sort_order !== null ? Number(a.sort_order) : Number(a.id || 0);
+        const orderB = b.sort_order !== undefined && b.sort_order !== null ? Number(b.sort_order) : Number(b.id || 0);
+        return orderA - orderB;
+    });
 
     const data = {
         hero: {
@@ -156,7 +160,7 @@ function renderFeaturedWork(researchList, labList) {
                 kind: `Lab · ${p.status || "Project"}`,
                 date: tags.slice(0, 2).join(" / "),
                 title: p.title || "Untitled Project",
-                desc: stripMarkdown(p.description || "").slice(0, 140),
+                desc: p.subtitle || stripMarkdown(p.description || "").slice(0, 140),
                 href: "lab.html",
                 linkLabel: "Open in The Lab",
             };
