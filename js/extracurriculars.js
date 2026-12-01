@@ -1,218 +1,247 @@
-// Creates a URL-safe ID from a name (e.g. "RoboTech Club" -> "robotech-club")
 function makeSlug(text) {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
+    return String(text || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "");
+}
+
+function normalizeExtraList(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(raw.data)) return raw.data;
+    return [];
+}
+
+function parseJsonSafe(str, fallback = []) {
+    if (!str) return fallback;
+    try {
+        return typeof str === "string" ? JSON.parse(str) : str;
+    } catch {
+        return fallback;
+    }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  const dbClubs = (await fetchAPI("/clubs")) || [];
-  const dbClubActivities = (await fetchAPI("/club_activities")) || [];
-  const dbVolunteering = (await fetchAPI("/volunteering")) || [];
-  const dbCompetitions = (await fetchAPI("/competitions")) || [];
+    const [dbClubsRaw, dbActivitiesRaw, dbVolunteeringRaw, dbCompetitionsRaw] = await Promise.all([
+        fetchAPI("/clubs"),
+        fetchAPI("/club_activities"),
+        fetchAPI("/volunteering"),
+        fetchAPI("/competitions"),
+    ]);
 
-  // Sort all database items in reverse (descending) order
-  dbClubs.sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0));
-  dbClubActivities.sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0));
-  dbVolunteering.sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0));
+    const dbClubs = normalizeExtraList(dbClubsRaw).sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0));
+    const dbClubActivities = normalizeExtraList(dbActivitiesRaw).sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0));
+    const dbVolunteering = normalizeExtraList(dbVolunteeringRaw).sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0));
+    const dbCompetitions = normalizeExtraList(dbCompetitionsRaw);
 
-  // Group activities by club_name
-  const activitiesMap = {};
-  dbClubActivities.forEach((act) => {
-    if (!activitiesMap[act.club_name]) activitiesMap[act.club_name] = [];
-    activitiesMap[act.club_name].push({
-      ...act,
-      assets: JSON.parse(act.assets_json || "[]"),
-      links: JSON.parse(act.links_json || "[]"),
+    const activitiesMap = {};
+    dbClubActivities.forEach((act) => {
+        if (!activitiesMap[act.club_name]) activitiesMap[act.club_name] = [];
+        activitiesMap[act.club_name].push({
+            ...act,
+            assets: parseJsonSafe(act.assets_json, []),
+            links: parseJsonSafe(act.links_json, []),
+        });
     });
-  });
 
-  const data = {
-    clubs: dbClubs.map((c) => ({
-      ...c,
-      roles: JSON.parse(c.roles_json || "[]"),
-      // Inject the matched activities based on club name
-      activities: activitiesMap[c.name] || [],
-    })),
-    volunteering: dbVolunteering.map((v) => ({
-      ...v,
-      assets: JSON.parse(v.assets_json || "[]"),
-      links: JSON.parse(v.links_json || "[]"),
-    })),
-    competitions: dbCompetitions,
-  };
+    const data = {
+        clubs: dbClubs.map((c) => ({
+            ...c,
+            roles: parseJsonSafe(c.roles_json, []),
+            activities: activitiesMap[c.name] || [],
+        })),
+        volunteering: dbVolunteering.map((v) => ({
+            ...v,
+            assets: parseJsonSafe(v.assets_json, []),
+            links: parseJsonSafe(v.links_json, []),
+        })),
+        competitions: dbCompetitions,
+    };
 
-  renderClubs(data.clubs);
-  renderVolunteering(data.volunteering);
+    renderExtraRail(data.clubs);
+    renderClubs(data.clubs);
+    renderVolunteering(data.volunteering);
 
-  if (typeof initScrollObserver === "function") initScrollObserver();
+    if (window.MathJax && typeof MathJax.typesetPromise === "function") {
+        MathJax.typesetPromise().catch((err) => console.warn("MathJax error", err));
+    }
 
-  // Fade out the loader once everything above is finished!
-  const loader = document.getElementById("global-loader");
-  if (loader) loader.classList.add("hidden");
+    if (typeof window.initScrollObserver === "function") {
+        window.initScrollObserver();
+    }
+    if (typeof window.initMarginaliaScrollSpy === "function") {
+        window.initMarginaliaScrollSpy();
+    }
 
-  // Smooth scroll to the targeted club if there is a hash in the URL
-  if (window.location.hash) {
-    setTimeout(() => {
-      const targetElement = document.querySelector(window.location.hash);
-      if (targetElement) {
-        // Offset by 100px so it doesn't get hidden under your sticky navbar
-        const y =
-          targetElement.getBoundingClientRect().top + window.scrollY - 100;
-        window.scrollTo({ top: y, behavior: "smooth" });
-      }
-    }, 100); // 100ms delay ensures the DOM is fully painted
-  }
+    if (window.location.hash) {
+        setTimeout(() => {
+            const targetElement = document.querySelector(window.location.hash);
+            if (targetElement) {
+                const y = targetElement.getBoundingClientRect().top + window.scrollY - 84;
+                window.scrollTo({ top: y, behavior: "smooth" });
+            }
+        }, 120);
+    }
 });
 
+function renderExtraRail(clubs) {
+    const rail = document.getElementById("extra-rail-nav");
+    if (!rail) return;
+
+    const clubLinks = clubs
+        .map(
+            (club, idx) => `
+        <a href="#${makeSlug(club.name)}" class="${idx === 0 ? "active" : ""}">
+            <span class="rail-idx">${String(idx + 1).padStart(2, "0")}</span>
+            <span>${escapeHtml(club.name.replace(/\s*\(.*?\)\s*/g, ""))}</span>
+        </a>
+    `,
+        )
+        .join("");
+
+    rail.innerHTML = `
+        ${clubLinks}
+        <a href="#sec-volunteering">
+            <span class="rail-idx">§ 02</span>
+            <span>Volunteering</span>
+        </a>
+    `;
+}
+
+function renderActionLinks(assets, links) {
+    const items = [
+        ...(assets || []).map(
+            (asset) =>
+                `<a href="${escapeHtml(asset.url)}" class="asset-btn" target="_blank" rel="noopener noreferrer"><i class="${escapeHtml(asset.icon || "fa-solid fa-file")}" aria-hidden="true"></i> ${escapeHtml(asset.name)}</a>`,
+        ),
+        ...(links || []).map(
+            (link) =>
+                `<a href="${escapeHtml(link.url)}" class="asset-btn" target="_blank" rel="noopener noreferrer"><i class="${escapeHtml(link.icon || "fa-solid fa-link")}" aria-hidden="true"></i> ${escapeHtml(link.name)}</a>`,
+        ),
+    ];
+    return items.length ? `<div class="asset-links">${items.join("")}</div>` : "";
+}
+
 function renderClubs(clubs) {
-  const container = document.getElementById("clubs-container");
-  if (!container) return;
-  container.innerHTML = clubs
-    .map(
-      (club) => `
-      <div class="club-section animate-on-scroll" id="${makeSlug(club.name)}">
+    const container = document.getElementById("clubs-container");
+    if (!container) return;
+
+    if (!clubs.length) {
+        container.innerHTML = '<div class="empty-state"><p>No club records found.</p></div>';
+        return;
+    }
+
+    container.innerHTML = clubs
+        .map(
+            (club) => `
+        <section class="club-section animate-on-scroll" id="${makeSlug(club.name)}">
             <div class="club-header">
-                <h3 class="font-display">${club.name}</h3>
+                <h3>${escapeHtml(club.name)}</h3>
                 <div class="club-meta">
                     ${(club.roles || [])
-                      .map(
-                        (role) => `
+                        .map(
+                            (role) => `
                         <div class="role-pill">
-                            <span class="role-title">${role.title}</span>
-                            <span class="role-timeline">${role.timeline}</span>
+                            <span class="role-title">${escapeHtml(role.title)}</span>
+                            ${role.timeline ? `<span class="role-timeline">${escapeHtml(role.timeline)}</span>` : ""}
                         </div>
                     `,
-                      )
-                      .join("")}
+                        )
+                        .join("")}
                 </div>
             </div>
             ${
-              club.activities && club.activities.length > 0
-                ? `
+                club.activities && club.activities.length > 0
+                    ? `
                 <div class="activity-grid">
                     ${club.activities
-                      .map((act) => {
-                        const parsedDesc = act.description
-                          ? typeof marked !== "undefined"
-                            ? marked.parse(act.description)
-                            : act.description
-                          : "";
+                        .map((act) => {
+                            const parsedDesc = act.description
+                                ? typeof marked !== "undefined"
+                                    ? marked.parse(act.description)
+                                    : escapeHtml(act.description)
+                                : "";
 
-                        return `
-                        <div class="glass-card activity-card animate-on-scroll">
-                            <div><span class="activity-type-tag">${act.type}</span></div>
-                            <h4>${act.title}</h4>
-                            <div class="activity-meta">
-                                ${act.subtitle ? `<span><strong>Event:</strong> ${act.subtitle}</span>` : ""}
-                                <span><strong>Date:</strong> ${act.date}</span>
-                                ${act.speakers ? `<span><strong>Speaker(s):</strong> ${act.speakers}</span>` : ""}
-                            </div>
-
-                            ${
-                              parsedDesc
-                                ? `
-                                <div class="activity-desc-container">
-                                    <button class="toggle-desc-btn" onclick="this.nextElementSibling.classList.toggle('expanded'); this.innerText = this.innerText.includes('View') ? 'Hide Description' : 'View Description'">
-                                        <i class="fa-solid fa-align-left"></i> View Description
-                                    </button>
-                                    <div class="activity-desc markdown-content">
-                                        ${parsedDesc}
-                                    </div>
+                            return `
+                            <article class="surface-card activity-card animate-on-scroll">
+                                <div><span class="activity-type-tag">${escapeHtml(act.type || "Activity")}</span></div>
+                                <h4>${escapeHtml(act.title)}</h4>
+                                <div class="activity-meta">
+                                    ${act.subtitle ? `<span><strong>Event:</strong> ${escapeHtml(act.subtitle)}</span>` : ""}
+                                    ${act.date ? `<span class="meta-date">${escapeHtml(act.date)}</span>` : ""}
+                                    ${act.speakers ? `<span><strong>Speaker(s):</strong> ${escapeHtml(act.speakers)}</span>` : ""}
                                 </div>
-                            `
-                                : ""
-                            }
 
-                            <div class="asset-links">
-                                ${(act.assets || [])
-                                  .map(
-                                    (asset) => `
-                                    <a href="${asset.url}" class="asset-btn" target="_blank"><i class="${asset.icon || "fa-solid fa-file"}"></i> ${asset.name}</a>
-                                `,
-                                  )
-                                  .join("")}
-                                ${(act.links || [])
-                                  .map(
-                                    (link) => `
-                                    <a href="${link.url}" class="asset-btn" target="_blank"><i class="${link.icon || "fa-solid fa-link"}"></i> ${link.name}</a>
-                                `,
-                                  )
-                                  .join("")}
-                            </div>
-                        </div>
-                        `;
-                      })
-                      .join("")}
+                                ${
+                                    parsedDesc
+                                        ? `
+                                    <div class="activity-desc-container">
+                                        <button type="button" class="toggle-desc-btn" aria-expanded="false" onclick="toggleDescriptionPanel(this)">
+                                            <i class="fa-solid fa-align-left" aria-hidden="true"></i> View Description
+                                        </button>
+                                        <div class="activity-desc markdown-content">${parsedDesc}</div>
+                                    </div>
+                                `
+                                        : ""
+                                }
+
+                                ${renderActionLinks(act.assets, act.links)}
+                            </article>
+                            `;
+                        })
+                        .join("")}
                 </div>
             `
-                : '<p class="empty-state">No specific highlights listed yet.</p>'
+                    : '<div class="empty-state"><p>No specific highlights listed yet.</p></div>'
             }
-        </div>
+        </section>
     `,
-    )
-    .join("");
+        )
+        .join("");
 }
 
 function renderVolunteering(volunteering) {
-  const grid = document.getElementById("volunteering-grid");
-  if (!grid) return;
-  if (volunteering.length === 0) {
-    grid.innerHTML = '<p class="empty-state">No volunteering records found.</p>';
-    return;
-  }
+    const grid = document.getElementById("volunteering-grid");
+    if (!grid) return;
 
-  grid.innerHTML = volunteering
-    .map((vol) => {
-      const parsedDesc = vol.description
-        ? typeof marked !== "undefined"
-          ? marked.parse(vol.description)
-          : vol.description
-        : "";
+    if (!volunteering.length) {
+        grid.innerHTML = '<div class="empty-state"><p>No volunteering records found.</p></div>';
+        return;
+    }
 
-      return `
-        <div class="glass-card activity-card volunteering-card animate-on-scroll">
-            <div><span class="activity-type-tag volunteering-type-tag">Volunteering</span></div>
-            <h4 class="volunteering-title">${vol.event_name}</h4>
-            <div class="activity-meta volunteering-meta">
-                <span>${vol.subtitle}</span>
-                <span>${vol.date}</span>
-            </div>
+    grid.innerHTML = volunteering
+        .map((vol) => {
+            const parsedDesc = vol.description
+                ? typeof marked !== "undefined"
+                    ? marked.parse(vol.description)
+                    : escapeHtml(vol.description)
+                : "";
 
-            ${
-              parsedDesc
-                ? `
-                <div class="activity-desc-container">
-                    <button class="toggle-desc-btn" onclick="this.nextElementSibling.classList.toggle('expanded'); this.innerText = this.innerText.includes('View') ? 'Hide Description' : 'View Description'">
-                        <i class="fa-solid fa-align-left"></i> View Description
-                    </button>
-                    <div class="activity-desc markdown-content">
-                        ${parsedDesc}
-                    </div>
+            return `
+            <article class="surface-card activity-card volunteering-card animate-on-scroll">
+                <div><span class="activity-type-tag volunteering-type-tag">Volunteering</span></div>
+                <h4 class="volunteering-title">${escapeHtml(vol.event_name)}</h4>
+                <div class="activity-meta volunteering-meta">
+                    ${vol.subtitle ? `<span>${escapeHtml(vol.subtitle)}</span>` : ""}
+                    ${vol.date ? `<span class="meta-date">${escapeHtml(vol.date)}</span>` : ""}
                 </div>
-            `
-                : ""
-            }
 
-            <div class="asset-links">
-                ${(vol.assets || [])
-                  .map(
-                    (asset) => `
-                    <a href="${asset.url}" class="asset-btn" target="_blank"><i class="${asset.icon || "fa-solid fa-file"}"></i> ${asset.name}</a>
-                `,
-                  )
-                  .join("")}
-                ${(vol.links || [])
-                  .map(
-                    (link) => `
-                    <a href="${link.url}" class="asset-btn" target="_blank"><i class="${link.icon || "fa-solid fa-link"}"></i> ${link.name}</a>
-                `,
-                  )
-                  .join("")}
-            </div>
-        </div>
-    `;
-    })
-    .join("");
+                ${
+                    parsedDesc
+                        ? `
+                    <div class="activity-desc-container">
+                        <button type="button" class="toggle-desc-btn" aria-expanded="false" onclick="toggleDescriptionPanel(this)">
+                            <i class="fa-solid fa-align-left" aria-hidden="true"></i> View Description
+                        </button>
+                        <div class="activity-desc markdown-content">${parsedDesc}</div>
+                    </div>
+                `
+                        : ""
+                }
+
+                ${renderActionLinks(vol.assets, vol.links)}
+            </article>
+        `;
+        })
+        .join("");
 }

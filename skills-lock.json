@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "skills": {
+    "analyze-github-action-logs": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/analyze-github-action-logs/SKILL.md",
+      "computedHash": "8bf46961e33ccdd479d7bf7b0a006f849473505d8bb110d67467700e580ec3b4"
+    },
+    "astro-adversary-blue": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/astro-adversary-blue/SKILL.md",
+      "computedHash": "4562d4572523a5ccacc1bc2d419ce572a1c287740a9a756fcd0a1b88350f9193"
+    },
+    "astro-adversary-purple": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/astro-adversary-purple/SKILL.md",
+      "computedHash": "496f54bf8379d031683a364cd08c2f1f2d9cafd559836a20293ea9e0d9745e37"
+    },
+    "astro-code-review": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/astro-code-review/SKILL.md",
+      "computedHash": "b0aaaf7c5cee43f73598f8ef05eb3f51b0c8620feaf0f9ae1c2983a95100ae11"
+    },
+    "astro-developer": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/astro-developer/SKILL.md",
+      "computedHash": "d3b2e5557470705037a177bd15e0bfe3ad3a983c08e95422ba67d2d4144d602c"
+    },
+    "astro-pr-writer": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/astro-pr-writer/SKILL.md",
+      "computedHash": "b021926eb0a19faf20a58cb568de884ad4f5924f0a6d80e56150450f9a4aaae6"
+    },
+    "changeset": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/changeset/SKILL.md",
+      "computedHash": "f456eadd8585d5cf3070ff72019543b944127c52338569c00667673bf570fd1a"
+    },
+    "merge": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/merge/SKILL.md",
+      "computedHash": "e14d191688d7c92aa0b77c2f295182c7e5ed8b72b54686f2664fee867f78b767"
+    },
+    "writing-comments": {
+      "source": "withastro/astro",
+      "commit": "c964572138c5892772c14b55070f45a67511a197",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/writing-comments/SKILL.md",
+      "computedHash": "8e7bf3f18fc6eed21b424f52188ef42bb10ef41e4f7a31d87152c660e818e920"
+    }
+  }
+}

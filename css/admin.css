@@ -1,501 +1,600 @@
-/* --- Login Overlay & Modal Backdrop --- */
+/* =========================================
+   ADMIN DASHBOARD — WARM ACADEMIC MONOGRAPH
+   ========================================= */
+
 .login-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(10, 14, 23, 0.85);
-    backdrop-filter: blur(12px);
+    background: var(--modal-backdrop);
+    backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 16px;
     z-index: 9999;
-    opacity: 1;
-    transition: opacity 0.3s ease;
+}
+
+#login-overlay {
+    background: var(--bg-color);
+    backdrop-filter: none;
 }
 
 .login-box {
     width: 100%;
     max-width: 400px;
-    text-align: center;
-    border: 1px solid rgba(0, 242, 254, 0.2);
-    box-shadow: 0 10px 40px rgba(0, 242, 254, 0.1);
-    transform: translateY(0);
-    animation: floatIn 0.5s ease-out;
+    text-align: left;
+    padding: 28px;
 }
 
-@keyframes floatIn {
-    0% {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.login-box h2 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-h2);
+    margin-bottom: 6px;
+}
+
+.login-subtitle {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+.login-box .admin-input {
+    margin-bottom: 12px;
+}
+
+.login-error {
+    color: var(--status-error);
+    font-size: var(--fs-xs);
+    margin-top: 12px;
 }
 
 /* --- Dashboard Layout --- */
 .admin-dashboard {
     display: flex;
-    height: 100vh;
-    padding: 2rem;
-    gap: 2rem;
-    max-width: 1600px;
+    min-height: 100vh;
+    max-width: 1440px;
+    width: 100%;
     margin: 0 auto;
-    position: relative;
-    z-index: 10;
+    padding: 24px;
+    gap: 24px;
 }
 
 .admin-sidebar {
-    width: 260px;
+    width: 264px;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    padding: 2rem;
-    border-radius: 20px;
-    background: rgba(10, 14, 23, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    background: var(--surface-card);
+    position: sticky;
+    top: 24px;
+    height: calc(100vh - 48px);
+}
+
+.admin-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.admin-sidebar-header .nav-brand {
+    font-size: 1.15rem;
+}
+
+.admin-role-label {
+    font-size: var(--fs-2xs);
+    color: var(--text-muted);
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-hairline);
 }
 
 .admin-nav {
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
+    gap: 4px;
 }
 
 .tab-btn {
     background: transparent;
     border: 1px solid transparent;
-    color: var(--text-muted);
-    padding: 1rem;
+    color: var(--text-secondary);
+    padding: 8px 12px;
+    height: 38px;
     text-align: left;
-    border-radius: 12px;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    font-size: 1rem;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
     display: flex;
     align-items: center;
-    gap: 1rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    font-family: "Poppins", sans-serif;
-    font-weight: 500;
+    gap: 10px;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease);
+}
+
+.tab-btn i {
+    width: 18px;
+    text-align: center;
+    color: var(--text-muted);
 }
 
 .tab-btn:hover {
-    background: rgba(255, 255, 255, 0.03);
-    color: #fff;
-    transform: translateX(5px);
+    background: var(--surface-raised);
+    color: var(--text-main);
 }
 
 .tab-btn.active {
-    background: linear-gradient(
-        90deg,
-        rgba(0, 242, 254, 0.1) 0%,
-        rgba(0, 242, 254, 0) 100%
-    );
-    color: var(--accent-cyan);
-    border-left: 3px solid var(--accent-cyan);
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--border-hairline);
+}
+
+.tab-btn.active i {
+    color: var(--accent);
 }
 
 .admin-content {
     flex: 1;
-    overflow-y: auto;
-    padding-right: 1rem;
-    scroll-behavior: smooth;
-}
-.admin-content::-webkit-scrollbar {
-    width: 6px;
-}
-.admin-content::-webkit-scrollbar-thumb {
-    background: rgba(0, 242, 254, 0.2);
-    border-radius: 10px;
-}
-.admin-content::-webkit-scrollbar-track {
-    background: transparent;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 }
 
-/* --- Tab Logic --- */
+.admin-section-card {
+    margin-bottom: 24px;
+}
+
+.admin-section-card:last-child {
+    margin-bottom: 0;
+}
+
+.admin-section-card h2 {
+    font-family: var(--font-heading);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-medium);
+}
+
 .tab-content {
     display: none;
-    animation: slideUp 0.4s ease-out;
 }
+
 .tab-content.active {
     display: block;
 }
 
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(15px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 /* --- Forms & Buttons --- */
 .form-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 16px;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 6px;
 }
+
 .form-group label {
-    font-size: 0.85rem;
-    color: var(--accent-cyan);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-size: var(--fs-xs);
+    color: var(--text-secondary);
+    font-weight: var(--fw-medium);
+}
+
+.upload-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.upload-input-row .admin-input {
+    flex: 1;
 }
 
 .admin-input {
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #fff;
-    padding: 0.9rem 1.2rem;
-    border-radius: 10px;
-    font-family: "Poppins", sans-serif;
-    font-size: 0.95rem;
+    background: var(--bg-color);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-main);
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
     width: 100%;
-    transition: all 0.3s;
+    transition:
+        border-color var(--dur-fast) var(--ease),
+        background-color var(--dur-fast) var(--ease);
 }
+
 .admin-input:focus {
-    outline: none;
-    border-color: var(--accent-cyan);
-    box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
-    background: rgba(0, 0, 0, 0.6);
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    border-color: var(--accent);
+    background: var(--surface-card);
 }
 
 .admin-btn {
-    background: rgba(0, 242, 254, 0.05);
-    color: var(--accent-cyan);
-    border: 1px solid rgba(0, 242, 254, 0.3);
-    padding: 0.8rem 1.5rem;
-    border-radius: 10px;
+    background: var(--surface-raised);
+    color: var(--text-main);
+    border: 1px solid var(--border-hairline);
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 500;
-    transition: all 0.3s ease;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
     width: 100%;
-    font-family: "Poppins", sans-serif;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-}
-.admin-btn:hover {
-    background: var(--accent-cyan);
-    color: var(--bg-dark);
-    box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
-    transform: translateY(-2px);
-}
-.save-btn {
-    width: auto;
-    margin-top: 1rem;
-}
-.sm-btn {
-    width: auto;
-    padding: 0.5rem 1.2rem;
-    font-size: 0.85rem;
+    gap: 8px;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease);
 }
 
-/* --- Lists & Reordering UI --- */
+.admin-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+}
+
+.admin-btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+}
+
+.admin-btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
+
+.save-btn {
+    width: auto;
+    margin-top: 8px;
+}
+
+.sm-btn {
+    width: auto;
+    padding: 6px 12px;
+    font-size: var(--fs-xs);
+}
+
+/* --- Lists & Reordering --- */
 .flex-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    padding-bottom: 1rem;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-hairline);
 }
+
 .item-list {
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
+    gap: 8px;
 }
 
 .list-item-wrapper {
     display: flex;
     align-items: center;
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 1rem 1.2rem;
-    border-radius: 12px;
-    transition: all 0.3s ease;
+    gap: 12px;
+    background: var(--bg-color);
+    border: 1px solid var(--border-hairline);
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    transition: border-color var(--dur-fast) var(--ease);
 }
+
 .list-item-wrapper:hover {
-    background: rgba(255, 255, 255, 0.04);
-    border-color: rgba(0, 242, 254, 0.3);
-    transform: translateX(4px);
+    border-color: var(--border-strong);
 }
 
 .sort-controls {
     display: flex;
     flex-direction: column;
-    gap: 0.3rem;
-    margin-right: 1.2rem;
+    gap: 4px;
 }
+
 .sort-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: none;
-    color: var(--text-muted);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
     cursor: pointer;
-    padding: 0.3rem 0.5rem;
+    padding: 3px 6px;
     border-radius: 4px;
-    font-size: 0.75rem;
-    transition: all 0.2s;
+    font-size: 0.7rem;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease);
 }
+
 .sort-btn:hover:not(:disabled) {
-    background: var(--accent-cyan);
-    color: var(--bg-dark);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
 }
 
 .item-info {
     flex: 1;
+    min-width: 0;
 }
+
 .item-info h4 {
-    color: #fff;
-    margin-bottom: 0.2rem;
-    font-size: 1.1rem;
+    color: var(--text-main);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    margin: 0;
 }
 
 .item-actions {
     display: flex;
-    gap: 0.6rem;
+    gap: 6px;
 }
+
 .action-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid transparent;
-    color: var(--text-muted);
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: all 0.3s;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-}
-.action-btn:hover {
-    background: rgba(0, 242, 254, 0.1);
-    color: var(--accent-cyan);
-    border-color: var(--accent-cyan);
-    transform: scale(1.05);
-}
-.action-btn.delete:hover {
-    background: rgba(255, 82, 82, 0.1);
-    color: #ff5252;
-    border-color: #ff5252;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease);
 }
 
-/* --- Modal Editor (Scale-in Animation) --- */
+.action-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.action-btn.delete:hover {
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--status-error);
+    border-color: var(--status-error);
+}
+
+/* --- Editor Modal --- */
 .editor-box {
     width: 100%;
-    max-width: 650px;
+    max-width: 640px;
     max-height: 90vh;
     overflow-y: auto;
-    padding: 2.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-    animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes modalPop {
-    0% {
-        opacity: 0;
-        transform: scale(0.95) translateY(10px);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
+    padding: 24px;
+    box-shadow: var(--shadow-md);
 }
 
 .editor-form {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 2rem;
+    gap: 12px;
+    margin-bottom: 20px;
 }
+
 .editor-actions {
     display: flex;
-    gap: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    padding-top: 1.5rem;
+    gap: 10px;
+    border-top: 1px solid var(--border-hairline);
+    padding-top: 16px;
 }
+
 .close-btn {
     background: transparent;
     border: none;
     color: var(--text-muted);
-    font-size: 1.4rem;
+    font-size: 1.25rem;
     cursor: pointer;
-    transition: color 0.2s;
-}
-.close-btn:hover {
-    color: #ff5252;
-}
-.cancel-btn {
-    background: transparent;
-    color: var(--text-muted);
-    border-color: rgba(255, 255, 255, 0.1);
-}
-.cancel-btn:hover {
-    background: rgba(255, 255, 255, 0.05);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: none;
-}
-.logout-btn {
-    margin-top: auto;
-    background: rgba(255, 82, 82, 0.05);
-    color: #ff5252;
-    border-color: rgba(255, 82, 82, 0.3);
-}
-.logout-btn:hover {
-    background: #ff5252;
-    color: #fff;
-    box-shadow: 0 0 15px rgba(255, 82, 82, 0.4);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    transition: color var(--dur-fast) var(--ease);
 }
 
-/* --- Dynamic List & Uploader UI --- */
+.close-btn:hover {
+    color: var(--status-error);
+}
+
+.cancel-btn {
+    width: auto;
+    margin-top: 8px;
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.cancel-btn:hover {
+    background: var(--surface-raised);
+    border-color: var(--border-strong);
+    color: var(--text-main);
+}
+
+.logout-btn {
+    margin-top: auto;
+    background: transparent;
+    color: var(--status-error);
+    border-color: var(--border-hairline);
+}
+
+.logout-btn:hover {
+    background: var(--status-error);
+    border-color: var(--status-error);
+    color: #ffffff;
+}
+
+/* --- Dynamic Lists --- */
 .dynamic-list {
     display: flex;
     flex-direction: column;
-    gap: 0.8rem;
-    background: rgba(0, 0, 0, 0.2);
-    padding: 1.2rem;
-    border-radius: 12px;
-    border: 1px dashed rgba(255, 255, 255, 0.1);
+    gap: 8px;
+    background: var(--bg-color);
+    padding: 12px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-strong);
 }
+
 .dynamic-row {
     display: flex;
-    gap: 0.8rem;
+    gap: 8px;
     align-items: flex-start;
-    background: rgba(255, 255, 255, 0.02);
-    padding: 1rem;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.03);
-    transition: border-color 0.3s;
+    background: var(--surface-card);
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
 }
-.dynamic-row:hover {
-    border-color: rgba(0, 242, 254, 0.2);
-}
+
 .dyn-inputs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    gap: 8px;
     flex: 1;
 }
+
 .dyn-inputs .admin-input {
     flex: 1;
-    min-width: 150px;
-    padding: 0.7rem;
-    font-size: 0.9rem;
-    background: rgba(0, 0, 0, 0.3);
+    min-width: 140px;
+    padding: 8px 10px;
+    font-size: var(--fs-xs);
 }
+
 .dyn-thumb {
-    width: 70px;
-    height: 70px;
+    width: 64px;
+    height: 64px;
     object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
     flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
+
 .semester-course-row {
     display: flex;
-    gap: 0.5rem;
-    margin-bottom: 0.6rem;
+    gap: 8px;
+    margin-bottom: 8px;
     align-items: center;
 }
+
 .semester-course-row .admin-input {
-    padding: 0.5rem 0.8rem;
-    font-size: 0.85rem;
+    padding: 6px 10px;
+    font-size: var(--fs-xs);
 }
-/* --- Mobile Responsiveness --- */
+
+/* --- Command Palette --- */
+.cmd-overlay {
+    align-items: flex-start;
+    padding-top: 12vh;
+}
+
+.cmd-box {
+    max-width: 500px;
+    padding: 16px;
+}
+
+.cmd-search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-hairline);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.cmd-search-row i {
+    color: var(--accent);
+}
+
+.cmd-input {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: var(--fs-body-lg);
+}
+
+.cmd-input:focus {
+    outline: none;
+    background: transparent;
+}
+
+.cmd-results {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.cmd-item {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs-sm);
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease);
+}
+
+.cmd-item i {
+    color: var(--accent);
+    width: 16px;
+    text-align: center;
+}
+
+.cmd-item:hover,
+.cmd-item.selected {
+    background: var(--accent-soft);
+    color: var(--text-main);
+}
+
+/* --- Responsive Admin --- */
 @media (max-width: 900px) {
     .admin-dashboard {
         flex-direction: column;
-        padding: 1rem;
-        height: auto;
-        min-height: 100vh;
+        padding: 16px;
+        gap: 16px;
     }
 
     .admin-sidebar {
         width: 100%;
-        padding: 1rem;
-        flex-direction: column;
-        border-radius: 12px;
+        height: auto;
+        position: static;
+        padding: 16px;
     }
 
     .admin-nav {
         flex-direction: row;
         overflow-x: auto;
-        padding-bottom: 0.5rem;
-        gap: 0.5rem;
-    }
-
-    /* Hide scrollbar for mobile nav */
-    .admin-nav::-webkit-scrollbar {
-        display: none;
+        padding-bottom: 4px;
     }
 
     .tab-btn {
         white-space: nowrap;
-        padding: 0.6rem 1rem;
-        font-size: 0.85rem;
+        flex-shrink: 0;
     }
 
     .logout-btn {
-        margin-top: 1rem;
-    }
-
-    .admin-content {
-        padding-right: 0;
-        overflow-y: visible;
-    }
-
-    .editor-box {
-        padding: 1.5rem;
-        margin: 1rem;
-    }
-
-    .dynamic-row {
-        flex-direction: column;
+        margin-top: 12px;
     }
 
     .list-item-wrapper {
         flex-direction: column;
         align-items: flex-start;
-        gap: 1rem;
     }
+
+    .sort-controls {
+        flex-direction: row;
+    }
+
     .item-actions {
         width: 100%;
         justify-content: flex-end;
     }
-    .sort-controls {
-        flex-direction: row;
-        width: 100%;
-        justify-content: flex-start;
-    }
-}
-/* --- Command Palette --- */
-.cmd-item {
-    padding: 0.8rem 1rem;
-    border-radius: 8px;
-    color: var(--text-muted);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    transition: all 0.2s;
-}
-
-.cmd-item:hover,
-.cmd-item.selected {
-    background: rgba(0, 242, 254, 0.1);
-    color: #fff;
-}
-
-.cmd-item i {
-    color: var(--accent-cyan);
 }

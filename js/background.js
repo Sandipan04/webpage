@@ -1,131 +1,202 @@
 /* =========================================================
    js/background.js
-   "Cybernetic vein" background — SVG + CSS edition.
-
-   JS only builds the path network (once per load/resize) and
-   writes it into the DOM. All motion — the flowing pulses — is
-   done with a single CSS @keyframes animating stroke-dashoffset
-   (see css/global.css). There is no requestAnimationFrame loop
-   and no per-frame color recompute: the paths reference the
-   theme's CSS custom properties directly, so toggling dark/light
-   updates them for free.
-========================================================= */
+   Minimalist Contour Waves — slow-drifting harmonic
+   level-curve isolines rendered via Marching Squares.
+   Stronger in desktop outer margins & hero; softened behind
+   reading prose via .monograph-layout veil in global.css.
+   ========================================================= */
 
 (function () {
-    const MAX_DEPTH = 3;
-    const STEP_MIN = 30;
-    const STEP_MAX = 55;
-    // 8-way compass directions in radians — gives the "semi-angular"
-    // circuit-trace look. Small jitter is added per-step so it doesn't
-    // read as a perfectly rigid PCB grid.
-    const DIRECTIONS = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
+    const CELL = 28;
+    const FPS = 20;
+    const FRAME_INTERVAL = 1000 / FPS;
+    const LEVELS = [
+        { value: -1.05, accent: false },
+        { value: -0.7, accent: false },
+        { value: -0.35, accent: false },
+        { value: 0.0, accent: true },
+        { value: 0.35, accent: false },
+        { value: 0.7, accent: true },
+        { value: 1.05, accent: false },
+    ];
 
-    const reducedMotion =
-        window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Lookup table of edge pairs for each 4-bit Marching Squares case (BL=1, BR=2, TR=4, TL=8)
+    // Edges: 0=bottom, 1=right, 2=top, 3=left
+    const CASES = [
+        [],
+        [[3, 0]],
+        [[0, 1]],
+        [[3, 1]],
+        [[1, 2]],
+        [[3, 0], [1, 2]],
+        [[0, 2]],
+        [[3, 2]],
+        [[2, 3]],
+        [[2, 0]],
+        [[0, 1], [2, 3]],
+        [[2, 1]],
+        [[1, 3]],
+        [[1, 0]],
+        [[0, 3]],
+        [],
+    ];
 
-    function buildNetwork(width, height) {
-        const paths = [];
-        const isMobile = width < 700;
-        const rootCount = isMobile ? 4 : 7;
-
-        function grow(x, y, dirIndex, depth, strokeWidth) {
-            const points = [{ x, y }];
-            const steps = 12 - depth * 2 + Math.floor(Math.random() * 6);
-            const margin = 60;
-
-            for (let i = 0; i < steps; i++) {
-                // Mostly keep heading, occasionally turn to an adjacent compass point.
-                if (Math.random() < 0.3) {
-                    dirIndex = (dirIndex + (Math.random() < 0.5 ? 1 : -1) + 8) % 8;
-                }
-                const jitter = (Math.random() - 0.5) * 0.18;
-                const angle = DIRECTIONS[dirIndex] + jitter;
-                const len = STEP_MIN + Math.random() * (STEP_MAX - STEP_MIN);
-                x += Math.cos(angle) * len;
-                y += Math.sin(angle) * len;
-                points.push({ x, y });
-
-                if (x < -margin || x > width + margin || y < -margin || y > height + margin)
-                    break;
-
-                if (depth < MAX_DEPTH && i > 2 && i < steps - 2 && Math.random() < 0.11) {
-                    const turn = Math.random() < 0.5 ? 2 : -2; // 90°-ish branch
-                    grow(x, y, (dirIndex + turn + 8) % 8, depth + 1, strokeWidth * 0.6);
-                }
-            }
-
-            if (points.length > 1) {
-                const d = points
-                    .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-                    .join(" ");
-                let length = 0;
-                for (let i = 1; i < points.length; i++) {
-                    length += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
-                }
-                paths.push({ d, depth, strokeWidth, length });
-            }
-        }
-
-        for (let i = 0; i < rootCount; i++) {
-            const edge = Math.floor(Math.random() * 4);
-            let x, y, dirIndex;
-            if (edge === 0) { x = Math.random() * width; y = -20; dirIndex = 2; }
-            else if (edge === 1) { x = width + 20; y = Math.random() * height; dirIndex = 4; }
-            else if (edge === 2) { x = Math.random() * width; y = height + 20; dirIndex = 6; }
-            else { x = -20; y = Math.random() * height; dirIndex = 0; }
-            grow(x, y, dirIndex, 0, 2.2);
-        }
-
-        return paths;
+    function readColors() {
+        const styles = getComputedStyle(document.documentElement);
+        return {
+            base: styles.getPropertyValue("--motif-stroke").trim() || "rgba(31, 27, 22, 0.14)",
+            accent: styles.getPropertyValue("--motif-accent").trim() || "rgba(30, 58, 95, 0.30)",
+        };
     }
 
-    function renderSVG(paths, width, height) {
-        const basePaths = paths
-            .map(
-                (p) =>
-                    `<path d="${p.d}" stroke-width="${Math.max(0.6, p.strokeWidth - p.depth * 0.3).toFixed(2)}" />`,
-            )
-            .join("");
-
-        let pulsePaths = "";
-        if (!reducedMotion) {
-            pulsePaths = paths
-                .filter((p) => p.length > 70)
-                .map((p) => {
-                    const colorVar = Math.random() < 0.5 ? "--vein-pulse-a-rgb" : "--vein-pulse-b-rgb";
-                    const dur = (4.5 + Math.random() * 4.5).toFixed(2);
-                    const delay = (-Math.random() * 8).toFixed(2);
-                    const dir = Math.random() < 0.5 ? "normal" : "reverse";
-                    const style = `--pulse-rgb:var(${colorVar});--dur:${dur}s;--delay:${delay}s;--dir:${dir};`;
-                    return `<path d="${p.d}" style="${style}" />`;
-                })
-                .join("");
-        }
-
-        return `<svg id="vein-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <g class="vein-base">${basePaths}</g>
-            <g class="vein-pulse">${pulsePaths}</g>
-        </svg>`;
+    function field(x, y, t) {
+        const nx = x * 0.0042;
+        const ny = y * 0.0042;
+        return (
+            Math.sin(nx * 1.15 + t * 0.16) * Math.cos(ny * 1.05 - t * 0.12) +
+            0.55 * Math.sin((nx + ny) * 0.9 - t * 0.09) +
+            0.35 * Math.cos((nx - 0.7 * ny) * 1.3 + t * 0.08)
+        );
     }
 
-    function build(container) {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-        const paths = buildNetwork(width, height);
-        container.innerHTML = renderSVG(paths, width, height);
+    function interp(a, b, level) {
+        const diff = b - a;
+        if (Math.abs(diff) < 1e-6) return 0.5;
+        const t = (level - a) / diff;
+        return t < 0 ? 0 : t > 1 ? 1 : t;
+    }
+
+    function edgePoint(edge, x, y, cell, vBL, vBR, vTR, vTL, level) {
+        switch (edge) {
+            case 0: return [x + interp(vBL, vBR, level) * cell, y + cell];
+            case 1: return [x + cell, y + (1 - interp(vBR, vTR, level)) * cell];
+            case 2: return [x + interp(vTL, vTR, level) * cell, y];
+            default: return [x, y + (1 - interp(vBL, vTL, level)) * cell];
+        }
     }
 
     window.initBackground = function initBackground() {
-        const container = document.getElementById("network-canvas");
-        if (!container) return;
+        if (document.getElementById("contour-canvas")) return;
 
-        build(container);
+        const canvas = document.createElement("canvas");
+        canvas.id = "contour-canvas";
+        canvas.className = "contour-canvas";
+        canvas.setAttribute("aria-hidden", "true");
+        document.body.prepend(canvas);
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        let width = 0;
+        let height = 0;
+        let cols = 0;
+        let rows = 0;
+        let grid = new Float32Array(0);
+        let colors = readColors();
+        let rafId = 0;
+        let lastFrame = 0;
+        let simTime = 0;
+
+        const reducedMotionQuery =
+            window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            cols = Math.ceil(width / CELL) + 1;
+            rows = Math.ceil(height / CELL) + 1;
+            grid = new Float32Array(cols * rows);
+            drawFrame(simTime);
+        }
+
+        function drawFrame(t) {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let r = 0; r < rows; r++) {
+                const y = r * CELL;
+                const rowOffset = r * cols;
+                for (let c = 0; c < cols; c++) {
+                    grid[rowOffset + c] = field(c * CELL, y, t);
+                }
+            }
+
+            ctx.lineWidth = 1;
+            ctx.lineCap = "round";
+
+            for (let l = 0; l < LEVELS.length; l++) {
+                const { value, accent } = LEVELS[l];
+                ctx.strokeStyle = accent ? colors.accent : colors.base;
+                ctx.beginPath();
+
+                for (let r = 0; r < rows - 1; r++) {
+                    const y = r * CELL;
+                    const row0 = r * cols;
+                    const row1 = (r + 1) * cols;
+
+                    for (let c = 0; c < cols - 1; c++) {
+                        const x = c * CELL;
+                        const vTL = grid[row0 + c];
+                        const vTR = grid[row0 + c + 1];
+                        const vBL = grid[row1 + c];
+                        const vBR = grid[row1 + c + 1];
+
+                        const mask =
+                            (vBL >= value ? 1 : 0) |
+                            (vBR >= value ? 2 : 0) |
+                            (vTR >= value ? 4 : 0) |
+                            (vTL >= value ? 8 : 0);
+
+                        const segments = CASES[mask];
+                        if (!segments.length) continue;
+
+                        for (let s = 0; s < segments.length; s++) {
+                            const [e0, e1] = segments[s];
+                            const p0 = edgePoint(e0, x, y, CELL, vBL, vBR, vTR, vTL, value);
+                            const p1 = edgePoint(e1, x, y, CELL, vBL, vBR, vTR, vTL, value);
+                            ctx.moveTo(p0[0], p0[1]);
+                            ctx.lineTo(p1[0], p1[1]);
+                        }
+                    }
+                }
+                ctx.stroke();
+            }
+        }
+
+        function tick(now) {
+            rafId = requestAnimationFrame(tick);
+            if (document.hidden || (reducedMotionQuery && reducedMotionQuery.matches)) return;
+            if (now - lastFrame < FRAME_INTERVAL) return;
+            const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.1) : 0.05;
+            lastFrame = now;
+            simTime += dt;
+            drawFrame(simTime);
+        }
 
         let resizeTimer;
         window.addEventListener("resize", () => {
             clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => build(container), 300);
+            resizeTimer = setTimeout(resize, 150);
         });
+
+        document.addEventListener("themechange", () => {
+            colors = readColors();
+            drawFrame(simTime);
+        });
+
+        if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+            reducedMotionQuery.addEventListener("change", () => {
+                drawFrame(simTime);
+            });
+        }
+
+        resize();
+        if (!reducedMotionQuery || !reducedMotionQuery.matches) {
+            rafId = requestAnimationFrame(tick);
+        }
     };
 })();

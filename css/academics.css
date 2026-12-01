@@ -1,286 +1,394 @@
-/* --- Page Specific Typography --- */
-.page-title {
-    font-size: var(--fs-h1);
-    margin-bottom: 3rem;
-    border-bottom: 2px solid var(--card-border);
-    padding-bottom: 1rem;
-}
+/* =========================================
+   ACADEMICS — RULED PUBLICATION & CV LEDGER
+   ========================================= */
 
-.section-title {
-    font-size: var(--fs-h2);
-    color: var(--accent-cyan);
-    margin-bottom: 1.5rem;
-}
-
-/* --- General Grid --- */
-.academics-grid {
+/* --- § 01 Ruled Research Entries --- */
+.research-entry {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 8px;
+    border-bottom: 1px solid var(--border-hairline);
+    transition: background-color var(--dur-fast) var(--ease);
 }
 
-/* --- Research Project Cards --- */
-.research-card h3 {
-    font-size: var(--fs-h3);
-    margin-bottom: 0.2rem;
+.research-entry:hover {
+    background: var(--surface-card);
 }
-.research-meta {
+
+.entry-index {
     font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    letter-spacing: var(--ls-wide);
+    font-size: var(--fs-xs);
     color: var(--text-muted);
-    margin-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-}
-.research-meta strong {
-    font-family: var(--font-body);
-    letter-spacing: var(--ls-normal);
-    color: var(--accent-violet);
-    font-weight: var(--fw-medium);
-}
-.research-desc {
-    font-size: var(--fs-body);
-    margin-bottom: 1.5rem;
+    padding-top: 4px;
 }
 
-.asset-links {
+.research-entry-body {
+    min-width: 0;
+}
+
+.research-entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.research-entry-body h3 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.3rem, 1.2rem + 0.4vw, 1.55rem);
+    font-weight: var(--fw-medium);
+    line-height: 1.22;
+}
+
+.research-timeline {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.research-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.8rem;
-    margin-top: auto;
+    gap: 6px 16px;
+    margin-bottom: 12px;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
 }
-.asset-btn {
+
+.research-meta-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 1rem;
-    background: rgba(0, 242, 254, 0.05);
-    color: var(--accent-cyan);
-    border: 1px solid rgba(0, 242, 254, 0.2);
-    border-radius: 6px;
-    text-decoration: none;
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-medium);
-    transition: all 0.2s ease;
-}
-.asset-btn:hover {
-    background: var(--accent-cyan);
-    color: var(--bg-dark);
+    gap: 6px;
 }
 
-/* --- Qualifications & Collapsible Coursework --- */
+.research-meta-chip i {
+    font-size: 0.8em;
+    color: var(--text-muted);
+}
+
+.research-actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.research-actions-bar .asset-links {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.research-desc {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+        max-height var(--dur-med) var(--ease),
+        opacity var(--dur-med) var(--ease),
+        margin-top var(--dur-med) var(--ease);
+}
+
+.research-desc.expanded {
+    max-height: 2400px;
+    opacity: 1;
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+}
+
+@media (max-width: 640px) {
+    .research-entry {
+        grid-template-columns: 30px minmax(0, 1fr);
+        gap: 10px;
+    }
+}
+
+/* --- § 02 Qualifications & Coursework --- */
+.qualification-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
 .qualification-block {
-    margin-bottom: 3rem;
+    background: var(--surface-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-sm), var(--shadow-inset);
 }
 
-.qual-header {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 1.5rem;
-    margin-bottom: 1rem;
+.qual-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
 }
+
 .qual-header h3 {
-    margin-bottom: 0.2rem;
-    color: var(--text-main);
+    font-family: var(--font-heading);
+    font-size: clamp(1.28rem, 1.18rem + 0.35vw, 1.5rem);
+    font-weight: var(--fw-medium);
+    margin-bottom: 4px;
 }
+
+.qual-institution {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
 .qual-header .timeline {
     font-family: var(--font-mono);
-    letter-spacing: var(--ls-wide);
-    color: var(--accent-cyan);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
 }
 
-/* Accordion Styles */
-.semester-accordion {
-    background: var(--surface-bg); /* Swapped */
-    border: 1px solid var(--border-light); /* Swapped */
-    border-radius: 8px;
-    margin-bottom: 0.8rem;
-    transition: all 0.3s ease;
+.overall-score-badge {
+    background: var(--accent-soft);
+    border: 1px solid var(--border-hairline);
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    text-align: right;
+    flex-shrink: 0;
 }
-.semester-accordion:hover {
-    border-color: var(--accent-cyan); /* Add this for a nice hover effect! */
+
+.overall-score-badge .score-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+.overall-score-badge .score-value {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+}
+
+.qual-actions {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-hairline);
+}
+
+.accordions-container {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+        max-height var(--dur-enter) var(--ease),
+        opacity var(--dur-med) var(--ease);
+}
+
+.accordions-container.expanded {
+    max-height: 6000px;
+    opacity: 1;
+    padding-top: 14px;
+}
+
+.semester-accordion {
+    background: var(--bg-color);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    margin-bottom: 6px;
+    transition: border-color var(--dur-fast) var(--ease);
+}
+
+.semester-accordion:last-child {
+    margin-bottom: 0;
+}
+
+.semester-accordion:hover,
+.semester-accordion[open] {
+    border-color: var(--border-strong);
 }
 
 .semester-accordion summary {
-    padding: 1.2rem;
+    padding: 10px 14px;
     cursor: pointer;
+    font-size: var(--fs-sm);
     font-weight: var(--fw-medium);
     color: var(--text-main);
     list-style: none;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     user-select: none;
 }
-/* Hide default HTML details arrow */
+
 .semester-accordion summary::-webkit-details-marker {
     display: none;
 }
-/* Custom FontAwesome arrow */
-.semester-accordion summary::after {
-    content: "\f078";
-    font-family: "Font Awesome 6 Free";
-    font-weight: 900;
+
+.semester-summary-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.semester-score {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    font-weight: var(--fw-medium);
+}
+
+.semester-chevron {
     color: var(--text-muted);
-    transition: transform 0.3s ease;
+    font-size: 0.72rem;
+    transition: transform var(--dur-fast) var(--ease);
 }
+
 .semester-accordion[open] summary {
-    color: var(--accent-cyan);
-    border-bottom: 1px solid var(--border-light); /* Swapped */
+    border-bottom: 1px solid var(--border-hairline);
+    background: var(--surface-raised);
 }
-.semester-accordion[open] summary {
-    color: var(--accent-cyan);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+
+.semester-accordion[open] .semester-chevron {
+    transform: rotate(180deg);
 }
 
 .semester-content {
-    padding: 1rem 1.2rem;
+    padding: 6px 14px 10px;
 }
 
 .course-row {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
     font-size: var(--fs-sm);
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--border-light); /* Swapped */
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border-hairline);
 }
+
 .course-row:last-child {
     border-bottom: none;
 }
-.course-score {
-    font-family: var(--font-mono);
-    letter-spacing: var(--ls-wide);
-    font-weight: var(--fw-semibold);
-    color: var(--accent-violet);
+
+.course-name {
+    color: var(--text-secondary);
 }
 
-/* --- Achievements & Awards Cards --- */
+.course-score {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--fw-medium);
+    color: var(--text-main);
+    flex-shrink: 0;
+}
+
+/* --- § 03 Ruled Awards Ledger --- */
+.award-row {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 16px 8px;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.award-row-date {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.award-row-body h3 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.15rem, 1.08rem + 0.3vw, 1.32rem);
+    font-weight: var(--fw-medium);
+    margin-bottom: 2px;
+}
+
+.award-meta {
+    font-size: var(--fs-xs);
+    color: var(--accent);
+    margin-bottom: 6px;
+}
+
+.award-row-body .markdown-content {
+    font-size: var(--fs-sm);
+}
+
+@media (max-width: 768px) {
+    .award-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+}
+
+/* --- § 04 Standardized Tests --- */
+.academics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+}
+
 .achievement-card {
     display: flex;
     flex-direction: column;
 }
+
+.achievement-card h3 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.2rem, 1.12rem + 0.35vw, 1.4rem);
+    font-weight: var(--fw-medium);
+    margin-bottom: 4px;
+}
+
+.achievement-meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
 .achievement-score-wrap {
     display: flex;
-    gap: 2rem;
-    margin: 1.5rem 0;
-    padding-top: 1rem;
-    border-top: 1px solid var(--border-light); /* Swapped */
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 8px 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-hairline);
 }
+
 .score-box {
     display: flex;
     flex-direction: column;
+    gap: 2px;
 }
+
 .score-label {
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: var(--ls-wide);
 }
-.score-value {
+
+.score-value-large {
     font-family: var(--font-mono);
-    font-size: 1.4rem;
-    font-weight: var(--fw-bold);
-    color: var(--accent-cyan);
-}
-
-/* --- Research Markdown & Toggles --- */
-.research-desc-container {
-    margin-top: 1rem;
-    margin-bottom: 1.5rem;
-}
-.toggle-desc-btn {
-    background: transparent;
-    border: 1px solid var(--card-border);
-    color: var(--accent-cyan);
-    padding: 0.4rem 0.8rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: var(--fs-sm);
-    font-family: var(--font-body);
-    transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-.toggle-desc-btn:hover {
-    background: rgba(0, 242, 254, 0.1);
-}
-
-.research-desc {
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: all 0.4s ease;
-    margin-top: 0.8rem;
-    font-size: var(--fs-body);
-    color: var(--text-muted);
-    line-height: var(--lh-body);
-}
-.research-desc.expanded {
-    max-height: 2000px;
-    opacity: 1;
-    padding-bottom: 0.5rem;
-}
-
-/* Styles for markdown content inside the description */
-.research-desc p {
-    margin-bottom: 0.8rem;
-}
-.research-desc ul,
-.research-desc ol {
-    margin-left: 1.5rem;
-    margin-bottom: 0.8rem;
-}
-.research-desc li {
-    margin-bottom: 0.4rem;
-}
-
-/* --- Qualifications CGPA Badge & Toggles --- */
-.qual-header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
-}
-
-.overall-score {
-    background: rgba(155, 81, 224, 0.15);
-    border: 1px solid rgba(155, 81, 224, 0.3);
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    text-align: center;
-    flex-shrink: 0;
-}
-.overall-score .score-label {
-    display: block;
-}
-.overall-score .score-value {
-    font-size: 1.2rem;
-    color: var(--accent-violet);
-}
-
-.qual-actions {
-    text-align: right;
-    margin-bottom: 1rem;
-}
-.qual-actions .asset-btn {
-    cursor: pointer;
-}
-
-/* --- Semester List Toggle Animation --- */
-.accordions-container {
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: all 0.5s ease;
-}
-.accordions-container.expanded {
-    max-height: 5000px; /* Large enough to comfortably fit 10 semesters */
-    opacity: 1;
-    padding-top: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    color: var(--accent);
 }

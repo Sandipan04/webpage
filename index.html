@@ -3,9 +3,18 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Sandipan Samanta — Integrated MSc Mathematics graduate from NISER Bhubaneswar. Research in harmonic & functional analysis, hardware systems, and astrophotography."
+        />
         <title>Sandipan Samanta | Portfolio</title>
 
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
         <link
             rel="stylesheet"
             href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
@@ -22,38 +31,131 @@
         ></script>
     </head>
     <body>
-        <div id="global-loader" class="global-loader">
-            <div class="loader-spinner"></div>
-            <div class="loader-text">Initializing</div>
-        </div>
-        <div id="network-canvas"></div>
-
-        <!-- Global Navigation -->
         <nav id="main-nav">
-            <div class="nav-brand">SS.</div>
+            <div class="nav-brand">Sandipan Samanta.</div>
             <div class="menu-toggle" id="mobile-menu">
-                <i class="fa-solid fa-bars"></i>
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
             </div>
             <div class="nav-links" id="nav-links"></div>
         </nav>
 
         <main class="container">
-            <!-- Hero Section -->
-            <section id="hero-section" class="animate-on-scroll"></section>
+            <!-- Architectural Hero -->
+            <section id="hero-section" class="hero-section">
+                <div id="hero-content" class="hero-content">
+                    <div class="hero-text-wrap">
+                        <span class="hero-kicker font-mono">NISER Bhubaneswar · Harmonic &amp; Functional Analysis</span>
+                        <h1 class="hero-title">Sandipan Samanta</h1>
+                        <p class="hero-subtitle">Loading profile...</p>
+                    </div>
+                    <div class="hero-portrait-frame skeleton-card">
+                        <div class="skeleton-line w-full"></div>
+                        <div class="skeleton-line w-short"></div>
+                    </div>
+                </div>
+            </section>
 
-            <!-- About and Contact Grid -->
-            <section
-                id="about-contact-grid"
-                class="bento-layout animate-on-scroll"
-            ></section>
+            <!-- 2-Column Monograph Body: Sticky Marginalia Rail + Manuscript Main -->
+            <div class="monograph-layout">
+                <aside class="marginalia-rail" aria-label="Page contents">
+                    <div class="rail-block">
+                        <span class="rail-label">Contents</span>
+                        <nav class="rail-nav">
+                            <a href="#sec-01" class="active" data-section="§ 01 Overview">
+                                <span class="rail-idx">§ 01</span>
+                                <span>Overview &amp; Links</span>
+                            </a>
+                            <a href="#sec-02" data-section="§ 02 Selected Work">
+                                <span class="rail-idx">§ 02</span>
+                                <span>Selected Work</span>
+                            </a>
+                            <a href="#sec-03" data-section="§ 03 Technical Stack">
+                                <span class="rail-idx">§ 03</span>
+                                <span>Skills &amp; Interests</span>
+                            </a>
+                        </nav>
+                    </div>
 
-            <!-- Skills & Interests -->
-            <h2 class="section-title animate-on-scroll">Skills & Interests</h2>
-            <section
-                id="skills-grid"
-                class="bento-layout animate-on-scroll"
-            ></section>
+                    <div class="rail-block rail-meta-block">
+                        <span class="rail-label">Profile Index</span>
+                        <div class="rail-meta-list">
+                            <div class="rail-meta-row">
+                                <span class="rail-meta-key">Degree</span>
+                                <span class="rail-meta-val">MSc Math</span>
+                            </div>
+                            <div class="rail-meta-row">
+                                <span class="rail-meta-key">Institute</span>
+                                <span class="rail-meta-val">NISER</span>
+                            </div>
+                            <div class="rail-meta-row">
+                                <span class="rail-meta-key">Active</span>
+                                <span class="rail-meta-val" id="rail-active-section">§ 01 Overview</span>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <div class="manuscript-main">
+                    <!-- § 01 About & Correspondence -->
+                    <section id="sec-01" class="manuscript-section">
+                        <div class="section-header section-header-first">
+                            <div class="section-heading-group">
+                                <span class="section-index">§ 01</span>
+                                <h2 class="section-title">Overview &amp; Correspondence</h2>
+                            </div>
+                        </div>
+                        <div id="about-contact-grid" class="overview-split">
+                            <div class="skeleton-card">
+                                <div class="skeleton-line w-title"></div>
+                                <div class="skeleton-line w-full"></div>
+                                <div class="skeleton-line w-med"></div>
+                            </div>
+                            <div class="skeleton-card">
+                                <div class="skeleton-line w-short"></div>
+                                <div class="skeleton-line w-full"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- § 02 Selected Work -->
+                    <section id="sec-02" class="manuscript-section">
+                        <div class="section-header">
+                            <div class="section-heading-group">
+                                <span class="section-index">§ 02</span>
+                                <h2 class="section-title">Selected Work</h2>
+                            </div>
+                            <a href="academics.html" class="section-action-link">
+                                Full archive <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                        <div id="featured-work" class="ruled-list">
+                            <div class="skeleton-card">
+                                <div class="skeleton-line w-title"></div>
+                                <div class="skeleton-line w-med"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- § 03 Technical & Research Stack -->
+                    <section id="sec-03" class="manuscript-section">
+                        <div class="section-header">
+                            <div class="section-heading-group">
+                                <span class="section-index">§ 03</span>
+                                <h2 class="section-title">Skills &amp; Interests</h2>
+                            </div>
+                        </div>
+                        <div id="skills-grid" class="spec-table">
+                            <div class="skeleton-card">
+                                <div class="skeleton-line w-short"></div>
+                                <div class="skeleton-line w-med"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
         </main>
+
+        <footer id="site-footer" class="site-footer"></footer>
 
         <script src="js/api.js"></script>
         <script src="js/background.js"></script>

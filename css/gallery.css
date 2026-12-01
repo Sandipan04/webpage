@@ -1,87 +1,89 @@
-/* --- Page Header --- */
-.page-header {
-    margin-bottom: 3rem;
-    border-bottom: 2px solid var(--card-border);
-    padding-bottom: 2rem;
-}
+/* =========================================
+   GALLERY — ASTROPHOTOGRAPHY & ARCHIVES
+   ========================================= */
 
-.page-title {
-    font-size: var(--fs-h1);
-    margin-bottom: 0.5rem;
-}
-
-.page-subtitle {
-    font-size: var(--fs-body-lg);
-    color: var(--text-muted);
-}
-
-/* --- Gallery Grid --- */
 .gallery-grid {
     display: grid;
-    /* Cards are wider here to accommodate 16:9 landscape images nicely */
-    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-    gap: 3rem;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 24px;
 }
 
 @media (max-width: 768px) {
     .gallery-grid {
         grid-template-columns: 1fr;
+        gap: 20px;
     }
 }
 
-/* --- Canvas Card --- */
 .gallery-card {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 14px;
+    height: 100%;
+    scroll-margin-top: 84px;
 }
 
-.gallery-info h3 {
-    font-size: var(--fs-h3);
-    margin-bottom: 0.3rem;
+.gallery-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.gallery-card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .gallery-title {
-    font-size: var(--fs-h4); /* Shrunk down from the larger default */
-    margin-bottom: 0.5rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 1.15rem + 0.35vw, 1.48rem);
+    font-weight: var(--fw-medium);
+    line-height: 1.22;
+    color: var(--text-main);
+}
+
+.gallery-frame-count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.gallery-description {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
 }
 
 .gallery-meta {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-hairline);
     font-family: var(--font-mono);
-    font-size: var(--fs-sm);
-    letter-spacing: var(--ls-wide);
-    color: var(--text-muted); /* Softer color so it doesn't distract from the images */
-    margin-top: 1rem;
-    margin-bottom: 0;
-    text-align: right; /* Aligns neatly to the bottom right of the canvas */
-    border-top: 1px solid var(--border-light);
-    padding-top: 0.8rem;
+    font-size: var(--fs-xs);
+    color: var(--accent);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
 }
 
-.gallery-desc {
-    font-size: var(--fs-body);
-    color: var(--text-muted);
-    line-height: var(--lh-body);
-}
-
-/* --- Slideshow Container --- */
+/* --- Slideshow Plate (Dark Obsidian Mat for Deep-Sky Contrast) --- */
 .slideshow-container {
     position: relative;
     width: 100%;
     aspect-ratio: 4 / 3;
-    background: rgba(0, 0, 0, 0.6);
-    border-radius: 12px;
-    border: 1px solid var(--card-border);
+    background: #111110;
+    border-radius: var(--radius-media);
+    border: 1px solid var(--border-hairline);
     overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-/* Individual Slide */
 .slide {
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity 0.6s ease-in-out;
+    pointer-events: none;
+    transition: opacity var(--dur-med) var(--ease);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -89,94 +91,197 @@
 
 .slide.active {
     opacity: 1;
+    pointer-events: auto;
     z-index: 1;
 }
 
 .slide img {
     width: 100%;
     height: 100%;
-    object-fit: contain; /* Change to 'contain' if you don't want images cropped */
+    object-fit: contain;
+    cursor: zoom-in;
+    display: block;
 }
 
-/* Caption Overlay */
 .slide-caption {
     position: absolute;
     bottom: 0;
     left: 0;
-    width: 100%;
-    padding: 2rem 1.5rem 1rem 1.5rem;
-    background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.9) 0%,
-        rgba(0, 0, 0, 0) 100%
-    );
-    color: #fff;
-    font-size: var(--fs-sm);
+    right: 0;
+    padding: 28px 16px 34px;
+    background: linear-gradient(to top, rgba(17, 17, 16, 0.92) 0%, rgba(17, 17, 16, 0) 100%);
+    color: #efe9de;
+    font-size: var(--fs-xs);
     text-align: center;
-    transform: translateY(10px);
-    opacity: 0;
-    transition: all 0.4s ease 0.2s;
+    pointer-events: none;
 }
 
-.slide.active .slide-caption {
-    transform: translateY(0);
-    opacity: 1;
-}
-
-/* --- Controls --- */
+/* --- Slideshow Controls --- */
 .slide-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(10, 14, 23, 0.5);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-md);
+    background: rgba(22, 21, 19, 0.8);
+    color: #efe9de;
+    border: 1px solid rgba(239, 233, 222, 0.22);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     z-index: 10;
-    transition: all 0.2s;
-    backdrop-filter: blur(4px);
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease);
 }
 
 .slide-btn:hover {
-    background: var(--accent-cyan);
-    color: var(--bg-dark);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
 }
 
-.prev-btn {
-    left: 1rem;
-}
-.next-btn {
-    right: 1rem;
-}
+.prev-btn { left: 10px; }
+.next-btn { right: 10px; }
 
-/* Indicators */
 .slide-indicators {
     position: absolute;
-    bottom: 1rem;
+    bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 82%;
+    gap: 6px;
     z-index: 10;
 }
 
 .dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.3);
+    background: rgba(239, 233, 222, 0.35);
     cursor: pointer;
-    transition: all 0.3s;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        transform var(--dur-fast) var(--ease);
 }
 
 .dot.active {
-    background: var(--accent-cyan);
-    box-shadow: 0 0 8px var(--accent-cyan);
-    transform: scale(1.2);
+    background: #efe9de;
+    transform: scale(1.25);
+}
+
+/* =========================================
+   FULLSCREEN LIGHTBOX MODAL
+   ========================================= */
+.lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(14, 13, 12, 0.94);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 64px;
+    opacity: 0;
+    transition: opacity var(--dur-med) var(--ease);
+}
+
+.lightbox-overlay.active {
+    opacity: 1;
+}
+
+.lightbox-content {
+    max-width: min(1100px, 100%);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+#lightbox-img {
+    max-width: 100%;
+    max-height: calc(90vh - 64px);
+    object-fit: contain;
+    border-radius: var(--radius-media);
+    border: 1px solid rgba(239, 233, 222, 0.14);
+    background: #0d0c0b;
+}
+
+.lightbox-footer {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    text-align: center;
+}
+
+.lightbox-caption {
+    color: #efe9de;
+    font-size: var(--fs-sm);
+}
+
+.lightbox-counter {
+    color: #aaa398;
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+}
+
+.lightbox-close,
+.lightbox-nav {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background: rgba(28, 26, 24, 0.88);
+    border: 1px solid rgba(239, 233, 222, 0.18);
+    color: #efe9de;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease);
+}
+
+.lightbox-close:hover,
+.lightbox-nav:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+}
+
+.lightbox-close {
+    top: 20px;
+    right: 20px;
+}
+
+.lightbox-nav {
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.lightbox-prev { left: 20px; }
+.lightbox-next { right: 20px; }
+
+@media (max-width: 768px) {
+    .lightbox-overlay {
+        padding: 16px;
+    }
+
+    .lightbox-prev { left: 10px; }
+    .lightbox-next { right: 10px; }
 }
