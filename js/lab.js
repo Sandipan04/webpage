@@ -20,7 +20,6 @@ async function fetchLabPageData() {
 
         if (allProjects.length > 0) {
             renderLabGrid(allProjects);
-            openProjectFromQuery(allProjects);
         } else {
             renderEmptyState();
         }
@@ -245,9 +244,6 @@ function renderLabGrid(projects) {
 
         const card = document.createElement("article");
         card.className = "surface-card lab-card animate-on-scroll";
-        if (project.id !== undefined && project.id !== null) {
-            card.id = `lab-project-${project.id}`;
-        }
 
         const imageHtml = coverUrl
             ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(project.title || "Lab project")}" class="lab-card-img" loading="lazy">`
@@ -303,19 +299,6 @@ function renderLabGrid(projects) {
     if (typeof window.initScrollObserver === "function") {
         window.initScrollObserver();
     }
-}
-
-function openProjectFromQuery(projects) {
-    const projectId = new URLSearchParams(window.location.search).get("project");
-    if (!projectId) return;
-    const matched = projects.find((p) => String(p.id) === String(projectId));
-    if (!matched) return;
-    const card = document.getElementById(`lab-project-${matched.id}`);
-    const triggerBtn = card ? card.querySelector(".lab-read-more-btn") : null;
-    if (card) {
-        card.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-    openLabModal(matched, triggerBtn);
 }
 
 function renderEmptyState() {

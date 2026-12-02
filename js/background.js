@@ -100,28 +100,6 @@
         const reducedMotionQuery =
             window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
 
-        function shouldAnimate() {
-            return (
-                width >= 768 &&
-                !document.hidden &&
-                !(reducedMotionQuery && reducedMotionQuery.matches)
-            );
-        }
-
-        function startAnimationLoop() {
-            if (!rafId && shouldAnimate()) {
-                lastFrame = 0;
-                rafId = requestAnimationFrame(tick);
-            }
-        }
-
-        function stopAnimationLoop() {
-            if (rafId) {
-                cancelAnimationFrame(rafId);
-                rafId = 0;
-            }
-        }
-
         function resize() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             width = window.innerWidth;
@@ -134,11 +112,6 @@
             rows = Math.ceil(height / CELL) + 1;
             grid = new Float32Array(cols * rows);
             drawFrame(simTime);
-            if (shouldAnimate()) {
-                startAnimationLoop();
-            } else {
-                stopAnimationLoop();
-            }
         }
 
         function drawFrame(t) {
@@ -195,11 +168,8 @@
         }
 
         function tick(now) {
-            if (!shouldAnimate()) {
-                rafId = 0;
-                return;
-            }
             rafId = requestAnimationFrame(tick);
+            if (document.hidden || (reducedMotionQuery && reducedMotionQuery.matches)) return;
             if (now - lastFrame < FRAME_INTERVAL) return;
             const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.1) : 0.05;
             lastFrame = now;
@@ -213,14 +183,6 @@
             resizeTimer = setTimeout(resize, 150);
         });
 
-        document.addEventListener("visibilitychange", () => {
-            if (shouldAnimate()) {
-                startAnimationLoop();
-            } else {
-                stopAnimationLoop();
-            }
-        });
-
         document.addEventListener("themechange", () => {
             colors = readColors();
             drawFrame(simTime);
@@ -229,14 +191,12 @@
         if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
             reducedMotionQuery.addEventListener("change", () => {
                 drawFrame(simTime);
-                if (shouldAnimate()) {
-                    startAnimationLoop();
-                } else {
-                    stopAnimationLoop();
-                }
             });
         }
 
         resize();
+        if (!reducedMotionQuery || !reducedMotionQuery.matches) {
+            rafId = requestAnimationFrame(tick);
+        }
     };
 })();

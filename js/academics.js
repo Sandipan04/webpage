@@ -39,26 +39,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (typeof window.initMarginaliaScrollSpy === "function") {
         window.initMarginaliaScrollSpy();
     }
-
-    focusResearchFromHash();
 });
-
-function focusResearchFromHash() {
-    const hash = window.location.hash;
-    if (!hash || !hash.startsWith("#research-")) return;
-    const target = document.getElementById(hash.slice(1));
-    if (!target) return;
-
-    const toggleBtn = target.querySelector(".toggle-desc-btn");
-    const descPanel = target.querySelector(".research-desc");
-    if (toggleBtn && descPanel && !descPanel.classList.contains("expanded")) {
-        descPanel.classList.add("expanded");
-        toggleBtn.setAttribute("aria-expanded", "true");
-        toggleBtn.innerHTML = '<i class="fa-solid fa-align-left" aria-hidden="true"></i> Hide Description';
-    }
-
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
 function normalizeAcademicsList(raw) {
     if (!raw) return [];
@@ -125,7 +106,7 @@ function renderResearch(projects) {
             const hasLinks = proj.report_url || proj.slides_url || (proj.links && proj.links.length);
 
             return `
-                <article ${proj.id !== undefined && proj.id !== null ? `id="research-${escapeHtml(proj.id)}"` : ""} class="research-entry animate-on-scroll">
+                <article class="research-entry animate-on-scroll">
                     <span class="entry-index">${String(idx + 1).padStart(2, "0")}</span>
                     <div class="research-entry-body">
                         <div class="research-entry-top">
