@@ -186,7 +186,7 @@
     gap: 10px;
     padding: 12px;
     border-top: 1px solid var(--border-hairline);
-    background: var(--bg-color);
+    background: var(--surface-sunken);
 }
 
 .useful-link-card {
@@ -541,7 +541,7 @@
     justify-content: space-between;
     padding: 14px 20px;
     border-bottom: 1px solid var(--border-hairline);
-    background: var(--bg-color);
+    background: var(--surface-band);
 }
 
 .modal-status-pill {

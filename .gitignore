@@ -1,3 +1,11 @@
 .agents/
 plugins/
 .taste-skill/
+.codex/
+.gemini/
+.impeccable/
+.github/agents/
+.github/hooks/
+.github/skills/
+PRODUCT.md
+

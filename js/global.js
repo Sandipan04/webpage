@@ -42,6 +42,10 @@ function renderGlobalNav() {
     const navLinksContainer = document.getElementById("nav-links");
     if (!nav || !navLinksContainer) return;
 
+    if (!nav.getAttribute("aria-label")) {
+        nav.setAttribute("aria-label", "Primary");
+    }
+
     if (!nav.querySelector(".nav-inner")) {
         const inner = document.createElement("div");
         inner.className = "nav-inner";
@@ -67,8 +71,10 @@ function renderGlobalNav() {
         controls.appendChild(themeBtn);
 
         if (menuToggle) {
-            menuToggle.setAttribute("role", "button");
-            menuToggle.setAttribute("tabindex", "0");
+            if (menuToggle.tagName !== "BUTTON") {
+                menuToggle.setAttribute("role", "button");
+                menuToggle.setAttribute("tabindex", "0");
+            }
             menuToggle.setAttribute("aria-label", "Toggle navigation menu");
             menuToggle.setAttribute("aria-expanded", "false");
             controls.appendChild(menuToggle);
@@ -77,6 +83,12 @@ function renderGlobalNav() {
         inner.appendChild(controls);
         nav.innerHTML = "";
         nav.appendChild(inner);
+    } else {
+        const existingThemeBtn = document.getElementById("theme-toggle");
+        if (existingThemeBtn && !existingThemeBtn.dataset.bound) {
+            existingThemeBtn.addEventListener("click", window.toggleTheme);
+            existingThemeBtn.dataset.bound = "true";
+        }
     }
 
     const path = window.location.pathname;
@@ -89,12 +101,25 @@ function renderGlobalNav() {
         { href: "gallery.html", label: "Gallery", active: path.includes("gallery") },
     ];
 
-    navLinksContainer.innerHTML = links
-        .map(
-            (l) =>
-                `<a href="${l.href}" class="${l.active ? "active" : ""}" ${l.active ? 'aria-current="page"' : ""}>${l.label}</a>`,
-        )
-        .join("");
+    const existingLinks = Array.from(navLinksContainer.querySelectorAll("a"));
+    if (existingLinks.length === links.length) {
+        existingLinks.forEach((anchor, index) => {
+            const target = links[index];
+            anchor.classList.toggle("active", target.active);
+            if (target.active) {
+                anchor.setAttribute("aria-current", "page");
+            } else {
+                anchor.removeAttribute("aria-current");
+            }
+        });
+    } else {
+        navLinksContainer.innerHTML = links
+            .map(
+                (l) =>
+                    `<a href="${l.href}" class="${l.active ? "active" : ""}" ${l.active ? 'aria-current="page"' : ""}>${l.label}</a>`,
+            )
+            .join("");
+    }
 
     updateThemeIcon(document.documentElement.getAttribute("data-theme") || "light");
 }
@@ -116,7 +141,6 @@ function renderGlobalFooter() {
                 <a href="extracurriculars.html">Extracurriculars</a>
                 <a href="lab.html">The Lab</a>
                 <a href="gallery.html">Gallery</a>
-                <a href="admin.html">Admin</a>
             </div>
         </div>
     `;
@@ -143,12 +167,14 @@ function initMobileMenu() {
         setOpen(!navLinks.classList.contains("active"));
     });
 
-    menuToggle.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setOpen(!navLinks.classList.contains("active"));
-        }
-    });
+    if (menuToggle.tagName !== "BUTTON") {
+        menuToggle.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setOpen(!navLinks.classList.contains("active"));
+            }
+        });
+    }
 
     document.addEventListener("click", (e) => {
         if (navLinks.classList.contains("active") && !navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
@@ -214,10 +240,17 @@ window.initMarginaliaScrollSpy = function initMarginaliaScrollSpy() {
     function updateActive() {
         const scrollY = window.scrollY + 120;
         let current = targets[0];
-        for (const item of targets) {
-            const top = item.el.getBoundingClientRect().top + window.scrollY;
-            if (top <= scrollY) {
-                current = item;
+        const atBottom =
+            window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+
+        if (atBottom) {
+            current = targets[targets.length - 1];
+        } else {
+            for (const item of targets) {
+                const top = item.el.getBoundingClientRect().top + window.scrollY;
+                if (top <= scrollY) {
+                    current = item;
+                }
             }
         }
         railLinks.forEach((a) => a.classList.remove("active"));
