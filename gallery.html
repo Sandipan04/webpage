@@ -38,7 +38,7 @@
                 <span class="page-kicker font-mono">Observatory &amp; Visual Logs</span>
                 <h1 class="page-title">Gallery</h1>
                 <p class="page-subtitle">
-                    Deep-sky astrophotography captures, telescope sessions, and event archives.
+                    Memories buit throught the years in a visual log.
                 </p>
             </header>
 
@@ -64,26 +64,18 @@
                 </aside>
 
                 <div class="manuscript-main">
-                    <section id="sec-gallery" class="manuscript-section">
-                        <div class="section-header section-header-first">
-                            <div class="section-heading-group">
-                                <span class="section-index">§ 01</span>
-                                <h2 class="section-title">Photographic Archives</h2>
-                            </div>
-                        </div>
-                        <div id="gallery-grid" class="gallery-grid">
-                            <div class="surface-card skeleton-card">
-                                <div class="skeleton-line w-title"></div>
-                                <div class="skeleton-line w-med"></div>
-                                <div class="skeleton-line w-full"></div>
-                            </div>
-                            <div class="surface-card skeleton-card">
-                                <div class="skeleton-line w-title"></div>
-                                <div class="skeleton-line w-med"></div>
-                                <div class="skeleton-line w-full"></div>
-                            </div>
-                        </div>
-                    </section>
+                    <div id="gallery-grid" class="gallery-folios">
+                        <section class="manuscript-section skeleton-card">
+                            <div class="skeleton-line w-title"></div>
+                            <div class="skeleton-line w-med"></div>
+                            <div class="skeleton-line w-full"></div>
+                        </section>
+                        <section class="manuscript-section skeleton-card">
+                            <div class="skeleton-line w-title"></div>
+                            <div class="skeleton-line w-med"></div>
+                            <div class="skeleton-line w-full"></div>
+                        </section>
+                    </div>
                 </div>
             </div>
         </main>
@@ -107,11 +99,13 @@
                 <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
             <div class="lightbox-content">
-                <img id="lightbox-img" src="" alt="" />
-                <div class="lightbox-footer">
-                    <div class="lightbox-caption" id="lightbox-caption"></div>
-                    <div class="lightbox-counter font-mono" id="lightbox-counter"></div>
+                <div class="lightbox-topbar">
+                    <span class="lightbox-album-title" id="lightbox-album-title"></span>
+                    <span class="lightbox-counter font-mono" id="lightbox-counter"></span>
                 </div>
+                <img id="lightbox-img" alt="" />
+                <div class="lightbox-caption" id="lightbox-caption"></div>
+                <div class="lightbox-strip" id="lightbox-strip" aria-label="Album frames"></div>
             </div>
         </div>
 
