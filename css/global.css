@@ -5,31 +5,31 @@
 
 :root,
 [data-theme="light"] {
-    /* Surfaces (4-tier Warm Paper & Ink ramp: Desk -> Folio -> Card -> Control) */
-    --bg-color: #ece6da;
-    --surface-folio: #fbf9f5;
-    --surface-band: #f2ece1;
-    --surface-card: #ffffff;
-    --surface-raised: #f0e9dd;
-    --surface-sunken: #e4ddd0;
-    --nav-bg: rgba(251, 249, 245, 0.94);
-    --nav-bg-mobile: rgba(251, 249, 245, 0.98);
-    --modal-backdrop: rgba(31, 27, 22, 0.55);
+    /* Surfaces (Mineral Stone Desk -> Frosted White Folio -> Tinted Band -> Raised White Card) */
+    --bg-color: #dde3eb;
+    --surface-folio: rgba(255, 255, 255, 0.56);
+    --surface-band: rgba(235, 240, 247, 0.68);
+    --surface-card: rgba(255, 255, 255, 0.72);
+    --surface-raised: rgba(238, 243, 249, 0.80);
+    --surface-sunken: #e4eaf2;
+    --nav-bg: rgba(255, 255, 255, 0.72);
+    --nav-bg-mobile: rgba(255, 255, 255, 0.94);
+    --modal-backdrop: rgba(15, 23, 42, 0.55);
 
     /* Typography */
-    --text-main: #1f1b16;
-    --text-secondary: #584f45;
-    --text-muted: #6e6458;
+    --text-main: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #475569;
 
     /* Borders & Hairlines */
-    --border-hairline: rgba(31, 27, 22, 0.14);
-    --border-strong: rgba(31, 27, 22, 0.28);
+    --border-hairline: rgba(15, 23, 42, 0.14);
+    --border-strong: rgba(15, 23, 42, 0.28);
 
     /* Accents (Scholarly Navy + Warm Ochre) */
     --accent: #1e3a5f;
     --accent-hover: #152b47;
-    --accent-ink: #fdfbf7;
-    --accent-soft: rgba(30, 58, 95, 0.08);
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(30, 58, 95, 0.09);
     --accent-secondary: #b45309;
     --accent-secondary-soft: rgba(180, 83, 9, 0.09);
 
@@ -37,20 +37,21 @@
     --status-active: #16a34a;
     --status-experimental: #b45309;
     --status-completed: #1e3a5f;
-    --status-archived: #6e6458;
+    --status-archived: #475569;
     --status-error: #dc2626;
 
     /* Motif Tokens */
-    --motif-stroke: rgba(31, 27, 22, 0.16);
-    --motif-accent: rgba(30, 58, 95, 0.34);
-    --motif-secondary: rgba(180, 83, 9, 0.24);
-    --reading-veil: rgba(251, 249, 245, 0.94);
+    --motif-stroke: rgba(30, 58, 95, 0.22);
+    --motif-accent: rgba(30, 58, 95, 0.42);
+    --motif-secondary: rgba(180, 83, 9, 0.28);
+    --reading-veil: rgba(255, 255, 255, 0.70);
 
-    /* Depth */
-    --shadow-sm: 0 1px 2px rgba(31, 27, 22, 0.05);
-    --shadow-folio: 0 1px 2px rgba(31, 27, 22, 0.05), 0 6px 18px rgba(31, 27, 22, 0.04);
-    --shadow-md: 0 8px 24px rgba(31, 27, 22, 0.08);
-    --shadow-inset: none;
+    /* Depth & Frost */
+    --glass-blur: blur(7px) saturate(1.12);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-folio: 0 2px 6px rgba(15, 23, 42, 0.05), 0 12px 28px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
+    --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.72);
 
     /* Legacy compatibility aliases */
     --card-bg: var(--surface-card);
@@ -62,15 +63,15 @@
 }
 
 [data-theme="dark"] {
-    /* Surfaces (4-tier Warm Obsidian Ink ramp: Desk -> Folio -> Card -> Control) */
-    --bg-color: #0e0d0b;
-    --surface-folio: #191714;
-    --surface-band: #201d19;
-    --surface-card: #221f1b;
-    --surface-raised: #2c2823;
-    --surface-sunken: #13110f;
-    --nav-bg: rgba(25, 23, 20, 0.94);
-    --nav-bg-mobile: rgba(25, 23, 20, 0.98);
+    /* Surfaces (Obsidian Desk -> Frosted Obsidian Folio -> Band -> Card) */
+    --bg-color: #0c0b09;
+    --surface-folio: rgba(25, 23, 20, 0.56);
+    --surface-band: rgba(35, 32, 27, 0.68);
+    --surface-card: rgba(34, 30, 25, 0.74);
+    --surface-raised: rgba(46, 41, 35, 0.82);
+    --surface-sunken: #141210;
+    --nav-bg: rgba(22, 20, 17, 0.74);
+    --nav-bg-mobile: rgba(25, 23, 20, 0.94);
     --modal-backdrop: rgba(10, 9, 8, 0.78);
 
     /* Typography */
@@ -79,8 +80,8 @@
     --text-muted: #968f83;
 
     /* Borders & Hairlines */
-    --border-hairline: rgba(239, 233, 222, 0.13);
-    --border-strong: rgba(239, 233, 222, 0.26);
+    --border-hairline: rgba(239, 233, 222, 0.14);
+    --border-strong: rgba(239, 233, 222, 0.28);
 
     /* Accents (Observatory Amber + Slate Sky) */
     --accent: #d99b52;
@@ -98,16 +99,17 @@
     --status-error: #e5484d;
 
     /* Motif Tokens */
-    --motif-stroke: rgba(239, 233, 222, 0.14);
-    --motif-accent: rgba(217, 155, 82, 0.30);
-    --motif-secondary: rgba(138, 180, 216, 0.24);
-    --reading-veil: rgba(25, 23, 20, 0.94);
+    --motif-stroke: rgba(239, 233, 222, 0.22);
+    --motif-accent: rgba(217, 155, 82, 0.42);
+    --motif-secondary: rgba(138, 180, 216, 0.28);
+    --reading-veil: rgba(25, 23, 20, 0.70);
 
-    /* Depth */
+    /* Depth & Frost */
+    --glass-blur: blur(7px) saturate(1.08);
     --shadow-sm: none;
     --shadow-folio: 0 8px 24px rgba(0, 0, 0, 0.38);
     --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.42);
-    --shadow-inset: inset 0 1px 0 rgba(239, 233, 222, 0.06);
+    --shadow-inset: inset 0 1px 0 rgba(239, 233, 222, 0.09);
 
     /* Legacy compatibility aliases */
     --card-bg: var(--surface-card);
@@ -446,6 +448,8 @@ nav#main-nav {
 /* Inner Page Header Folio */
 .page-header {
     background: var(--surface-folio);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-lg);
     padding: 28px 32px;
@@ -497,6 +501,8 @@ nav#main-nav {
     align-self: start;
     padding: 20px;
     background: var(--surface-folio);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-folio), var(--shadow-inset);
@@ -515,6 +521,8 @@ nav#main-nav {
 
 .manuscript-section {
     background: var(--surface-folio);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-folio), var(--shadow-inset);
@@ -1042,6 +1050,8 @@ nav#main-nav {
     z-index: 2;
     border-top: 1px solid var(--border-hairline);
     background: var(--surface-folio);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     margin-top: auto;
 }
 

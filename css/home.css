@@ -5,6 +5,8 @@
 .hero-section {
     position: relative;
     background: var(--surface-folio);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-lg);
     padding: 36px 36px;
@@ -216,109 +218,49 @@
 }
 
 /* =========================================
-   § 02 SELECTED WORK (RULED PUBLICATION LIST)
+   § 02 RECENT & ACTIVE (STANDARDIZED CARDS)
    ========================================= */
-.work-row {
+.selected-work-grid {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 16px;
-    align-items: baseline;
-    padding: 16px 10px;
-    border-bottom: 1px solid var(--border-hairline);
-    border-radius: var(--radius-sm);
-    transition: background-color var(--dur-fast) var(--ease);
 }
 
-.work-row:last-child {
-    border-bottom: none;
-    padding-bottom: 4px;
-}
-
-.work-row:hover {
-    background: var(--surface-card);
-}
-
-.work-idx {
-    font-family: var(--font-mono);
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-}
-
-.work-main {
-    min-width: 0;
-}
-
-.work-kicker-row {
+.work-card {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 4px;
+    flex-direction: column;
+}
+
+.work-card-type {
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);
-    color: var(--text-muted);
-}
-
-.work-kind {
-    color: var(--accent);
     font-weight: var(--fw-medium);
+    color: var(--accent);
+    margin-bottom: 6px;
 }
 
-.work-title {
+.work-card h3 {
     font-family: var(--font-heading);
-    font-size: clamp(1.22rem, 1.12rem + 0.35vw, 1.45rem);
+    font-size: clamp(1.2rem, 1.12rem + 0.35vw, 1.4rem);
     font-weight: var(--fw-medium);
     line-height: 1.24;
     color: var(--text-main);
     margin-bottom: 4px;
 }
 
-.work-desc {
+.work-card-meta {
     font-size: var(--fs-sm);
     color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 14px;
 }
 
-.work-aside {
+.work-card-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-hairline);
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-    white-space: nowrap;
-}
-
-.work-date {
-    font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
-    color: var(--text-muted);
-}
-
-.work-link {
-    font-size: var(--fs-xs);
-    font-weight: var(--fw-medium);
-    color: var(--accent);
-    text-decoration: none;
-    display: inline-flex;
     align-items: center;
-    gap: 6px;
-}
-
-.work-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-@media (max-width: 768px) {
-    .work-row {
-        grid-template-columns: 32px minmax(0, 1fr);
-    }
-
-    .work-aside {
-        grid-column: 2;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        margin-top: 6px;
-    }
 }
 
 /* =========================================

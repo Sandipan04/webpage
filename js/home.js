@@ -1,21 +1,61 @@
+const MONTH_INDEX = {
+    jan: 0, january: 0,
+    feb: 1, february: 1,
+    mar: 2, march: 2,
+    apr: 3, april: 3,
+    may: 4,
+    jun: 5, june: 5,
+    jul: 6, july: 6,
+    aug: 7, august: 7,
+    sep: 8, sept: 8, september: 8,
+    oct: 9, october: 9,
+    nov: 10, november: 10,
+    dec: 11, december: 11,
+};
+
 document.addEventListener("DOMContentLoaded", async () => {
-    const [dbProfileRaw, dbContactsRaw, dbSkillsRaw, dbResearchRaw, dbLabRaw] = await Promise.all([
+    const [
+        dbProfileRaw,
+        dbContactsRaw,
+        dbSkillsRaw,
+        dbResearchRaw,
+        dbLabRaw,
+        dbActivitiesRaw,
+        dbVolunteeringRaw,
+    ] = await Promise.all([
         fetchAPI("/profile"),
         fetchAPI("/contacts"),
         fetchAPI("/skills"),
         fetchAPI("/research"),
         fetchAPI("/lab"),
+        fetchAPI("/club_activities"),
+        fetchAPI("/volunteering"),
     ]);
 
     const dbProfile = Array.isArray(dbProfileRaw) ? dbProfileRaw[0] || {} : dbProfileRaw || {};
     const dbContacts = normalizeList(dbContactsRaw);
     const dbSkills = normalizeList(dbSkillsRaw);
-    const dbResearch = normalizeList(dbResearchRaw).sort((a, b) => (b.sort_order || 0) - (a.sort_order || 0));
+
+    const dbResearch = normalizeList(dbResearchRaw).sort((a, b) => {
+        const valA = toSortValue(a, -Infinity);
+        const valB = toSortValue(b, -Infinity);
+        if (valA === valB) return 0;
+        return valB - valA;
+    });
+
     const dbLab = normalizeList(dbLabRaw).sort((a, b) => {
-        const orderA = a.sort_order !== undefined && a.sort_order !== null ? Number(a.sort_order) : Number(a.id || 0);
-        const orderB = b.sort_order !== undefined && b.sort_order !== null ? Number(b.sort_order) : Number(b.id || 0);
+        const orderA = toSortValue(a, Number(a.id || 0));
+        const orderB = toSortValue(b, Number(b.id || 0));
         return orderA - orderB;
     });
+
+    const dbClubActivities = normalizeList(dbActivitiesRaw)
+        .filter((act) => isUpcomingActivityDate(act.date))
+        .sort((a, b) => toSortValue(b, 0) - toSortValue(a, 0));
+
+    const dbVolunteering = normalizeList(dbVolunteeringRaw)
+        .filter((vol) => isUpcomingActivityDate(vol.date))
+        .sort((a, b) => toSortValue(b, 0) - toSortValue(a, 0));
 
     const data = {
         hero: {
@@ -29,13 +69,31 @@ document.addEventListener("DOMContentLoaded", async () => {
             category: s.category,
             items: parseJsonSafe(s.items_json, []),
         })),
-        featuredResearch: dbResearch.slice(0, 3),
-        featuredLab: dbLab.slice(0, 2),
+        featuredResearch: dbResearch.slice(0, 1),
+        featuredLab: dbLab.filter(
+            (p) => String(p.status || "").trim().toLowerCase() === "active",
+        ),
+        upcomingExtra: [
+            ...dbClubActivities.map((act) => ({
+                kind: "club",
+                title: act.title || "Untitled Activity",
+                subtitle: [act.subtitle || act.club_name, act.date].filter(Boolean).join(" · "),
+                href: act.club_name
+                    ? `extracurriculars.html#${makeSlug(act.club_name)}`
+                    : "extracurriculars.html",
+            })),
+            ...dbVolunteering.map((vol) => ({
+                kind: "volunteering",
+                title: vol.event_name || vol.title || "Volunteering",
+                subtitle: [vol.subtitle, vol.date].filter(Boolean).join(" · "),
+                href: "extracurriculars.html#sec-volunteering",
+            })),
+        ],
     };
 
     renderHomeHero(data.hero);
     renderAboutAndContact(data);
-    renderFeaturedWork(data.featuredResearch, data.featuredLab);
+    renderFeaturedWork(data.featuredResearch, data.featuredLab, data.upcomingExtra);
     renderSkillsTable(data.skills);
 
     if (window.MathJax && typeof MathJax.typesetPromise === "function") {
@@ -49,6 +107,83 @@ document.addEventListener("DOMContentLoaded", async () => {
         window.initMarginaliaScrollSpy();
     }
 });
+
+function toSortValue(item, fallback) {
+    const raw = item && item.sort_order;
+    if (raw === null || raw === undefined || String(raw).trim() === "") return fallback;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : fallback;
+}
+
+function makeSlug(text) {
+    return String(text || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)+/g, "");
+}
+
+function parseSingleDateBoundary(token) {
+    if (!token) return null;
+    const cleaned = String(token).trim().replace(/,/g, " ").replace(/\s+/g, " ");
+
+    // ISO YYYY-MM-DD
+    let m = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (m) {
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999);
+    }
+
+    // DD MMM YYYY (e.g. "14 mar 2024")
+    m = cleaned.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/i);
+    if (m && Object.prototype.hasOwnProperty.call(MONTH_INDEX, m[2].toLowerCase())) {
+        return new Date(
+            Number(m[3]),
+            MONTH_INDEX[m[2].toLowerCase()],
+            Number(m[1]),
+            23, 59, 59, 999,
+        );
+    }
+
+    // MMM DD YYYY (e.g. "Jan 11 2025")
+    m = cleaned.match(/^([a-z]+)\s+(\d{1,2})\s+(\d{4})$/i);
+    if (m && Object.prototype.hasOwnProperty.call(MONTH_INDEX, m[1].toLowerCase())) {
+        return new Date(
+            Number(m[3]),
+            MONTH_INDEX[m[1].toLowerCase()],
+            Number(m[2]),
+            23, 59, 59, 999,
+        );
+    }
+
+    // MMM YYYY (e.g. "mar 2024" -> last day of month)
+    m = cleaned.match(/^([a-z]+)\s+(\d{4})$/i);
+    if (m && Object.prototype.hasOwnProperty.call(MONTH_INDEX, m[1].toLowerCase())) {
+        return new Date(Number(m[2]), MONTH_INDEX[m[1].toLowerCase()] + 1, 0, 23, 59, 59, 999);
+    }
+
+    return null;
+}
+
+function parseActivityEndDate(dateStr) {
+    if (!dateStr || typeof dateStr !== "string") return null;
+    const trimmed = dateStr.trim();
+    if (!trimmed) return null;
+
+    // Range like "14 mar 2024 - 15 mar 2024", "oct 2024 - nov 2024", or "14 mar 2024 to 15 mar 2024"
+    let parts = trimmed.split(/\s+(?:–|—|-|to)\s+/i).filter(Boolean);
+    if (parts.length === 1) {
+        parts = trimmed.split(/\s*[–—]\s*/).filter(Boolean);
+    }
+    const lastToken = parts[parts.length - 1];
+    return parseSingleDateBoundary(lastToken);
+}
+
+function isUpcomingActivityDate(dateStr) {
+    const endDate = parseActivityEndDate(dateStr);
+    if (!endDate || Number.isNaN(endDate.getTime())) return false;
+    const todayEnd = new Date();
+    todayEnd.setHours(23, 59, 59, 999);
+    return endDate.getTime() > todayEnd.getTime();
+}
 
 function normalizeList(raw) {
     if (!raw) return [];
@@ -141,37 +276,36 @@ function renderAboutAndContact(data) {
     `;
 }
 
-function renderFeaturedWork(researchList, labList) {
+function renderFeaturedWork(researchList, labList, upcomingExtra = []) {
     const container = document.getElementById("featured-work");
     if (!container) return;
 
     const items = [
         ...researchList.map((r) => ({
-            kind: "Research",
-            date: r.timeline || "",
-            title: r.title,
-            desc: [r.subtitle, r.place, r.guide ? `Guide: ${r.guide}` : ""].filter(Boolean).join(" · "),
-            href: "academics.html",
-            linkLabel: "Read in Academics",
+            categoryLabel: "Academic Project",
+            title: r.title || "Untitled Research",
+            subtitle: r.subtitle || [r.place, r.timeline].filter(Boolean).join(" · "),
+            href: "academics.html#sec-research",
         })),
-        ...labList.map((p) => {
-            const tags = parseJsonSafe(p.tags_json, []);
-            return {
-                kind: `Lab · ${p.status || "Project"}`,
-                date: tags.slice(0, 2).join(" / "),
-                title: p.title || "Untitled Project",
-                desc: p.subtitle || stripMarkdown(p.description || "").slice(0, 140),
-                href: "lab.html",
-                linkLabel: "Open in The Lab",
-            };
-        }),
+        ...labList.map((p) => ({
+            categoryLabel: "Personal Project · The Lab",
+            title: p.title || "Untitled Project",
+            subtitle: p.subtitle || "",
+            href: "lab.html#sec-projects",
+        })),
+        ...upcomingExtra.map((ext) => ({
+            categoryLabel: "Extracurricular",
+            title: ext.title,
+            subtitle: ext.subtitle,
+            href: ext.href,
+        })),
     ];
 
     if (!items.length) {
         container.innerHTML = `
             <div class="empty-state">
                 <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                <p>Featured research and lab highlights will appear here once loaded.</p>
+                <p>Recent research, active lab builds, and upcoming activities will appear here once loaded.</p>
             </div>
         `;
         return;
@@ -179,34 +313,20 @@ function renderFeaturedWork(researchList, labList) {
 
     container.innerHTML = items
         .map(
-            (item, idx) => `
-            <article class="work-row animate-on-scroll">
-                <span class="work-idx">${String(idx + 1).padStart(2, "0")}</span>
-                <div class="work-main">
-                    <div class="work-kicker-row">
-                        <span class="work-kind">${escapeHtml(item.kind)}</span>
-                    </div>
-                    <h3 class="work-title">${escapeHtml(item.title)}</h3>
-                    ${item.desc ? `<p class="work-desc">${escapeHtml(item.desc)}${item.desc.length >= 140 ? "..." : ""}</p>` : ""}
-                </div>
-                <div class="work-aside">
-                    ${item.date ? `<span class="work-date">${escapeHtml(item.date)}</span>` : ""}
-                    <a href="${item.href}" class="work-link">
-                        ${item.linkLabel} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            (item) => `
+            <article class="surface-card work-card animate-on-scroll">
+                <span class="work-card-type">${escapeHtml(item.categoryLabel)}</span>
+                <h3>${escapeHtml(item.title)}</h3>
+                ${item.subtitle ? `<div class="work-card-meta">${escapeHtml(item.subtitle)}</div>` : ""}
+                <div class="work-card-footer">
+                    <a href="${item.href}" class="asset-btn">
+                        Read more <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
             </article>
         `,
         )
         .join("");
-}
-
-function stripMarkdown(md) {
-    return String(md)
-        .replace(/[#*_`>\[\]]/g, "")
-        .replace(/\([^)]*\)/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
 }
 
 function renderSkillsTable(skills) {
